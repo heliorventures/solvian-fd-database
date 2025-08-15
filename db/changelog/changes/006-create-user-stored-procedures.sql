@@ -17,7 +17,7 @@ CREATE PROCEDURE dbo.InsertUser
     @CreatedBy NVARCHAR(50)
 AS
 BEGIN
-    INSERT INTO [dbo.User] (UserName, [Password], EmailId, ContactNumber, IsActive, CreatedDate, CreatedBy)
+    INSERT INTO dbo.[User] (UserName, [Password], EmailId, ContactNumber, IsActive, CreatedDate, CreatedBy)
     VALUES (@UserName, @Password, @EmailId, @ContactNumber, @IsActive, @CreatedDate, @CreatedBy)
 END
 GO
@@ -37,7 +37,7 @@ CREATE PROCEDURE dbo.UpdateUser
     @UpdatedBy NVARCHAR(50)
 AS
 BEGIN
-    UPDATE [dbo.User]
+    UPDATE dbo.[User]
     SET UserName = @UserName,
         [Password] = @Password,
         EmailId = @EmailId,
@@ -57,7 +57,7 @@ CREATE PROCEDURE dbo.DeleteUser
     @UserId INT
 AS
 BEGIN
-    UPDATE [dbo.User]
+    UPDATE dbo.[User]
     SET IsActive = 0,
         UpdatedDate = GETDATE(),
         UpdatedBy = SYSTEM_USER
@@ -73,7 +73,7 @@ CREATE PROCEDURE dbo.GetUserById
     @UserId INT
 AS
 BEGIN
-    SELECT * FROM [dbo.User] WHERE UserId = @UserId AND IsActive = 1
+    SELECT * FROM dbo.[User] WHERE UserId = @UserId AND IsActive = 1
 END
 GO
 
@@ -84,6 +84,6 @@ GO
 CREATE PROCEDURE dbo.GetUsers
 AS
 BEGIN
-    SELECT * FROM [dbo.User] WHERE IsActive = 1
+    SELECT * FROM dbo.[User] WHERE IsActive = 1
 END
 GO
