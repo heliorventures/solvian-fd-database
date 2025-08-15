@@ -63,3 +63,11 @@
 --changeset kabinator:015-insert-initial-data
 --comment Insert initial data for BatchStatus table
 --include db/changelog/changes/015-insert-initial-data.sql
+
+--changeset kabinator:016-create-dashboard-statistics-stored-procedures
+--comment Create Dashboard Statistics stored procedures
+--include db/changelog/changes/016-create-dashboard-statistics-stored-procedures.sql
+
+--changeset kabinator:017-create-subbatchclientmapping-table-and-procedures
+--comment Create SubBatchClientMapping table and related stored procedures
+--include db/changelog/changes/017-create-subbatchclientmapping-table-and-procedures.sql
