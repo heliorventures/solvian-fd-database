@@ -1,0 +1,27 @@
+# Liquibase Properties File - Example Configuration (SQL Format)
+# Copy this file to liquibase.properties and modify the values for your environment
+
+# Database connection properties
+url=jdbc:sqlserver://YOUR_SERVER:1433;databaseName=YOUR_DATABASE;encrypt=true;trustServerCertificate=true
+username=YOUR_USERNAME
+password=YOUR_PASSWORD
+driver=com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+# Liquibase properties
+changeLogFile=db/changelog/db.changelog-master.sql
+classpath=lib/sqljdbc4.jar
+
+# Optional: Logging configuration
+# logLevel=INFO
+
+# Optional: Context for conditional changes
+# contexts=production,development
+
+# Optional: Labels for selective execution
+# labels=release-1.0
+
+# Optional: Database change log table name
+# changeLogTableName=DATABASECHANGELOG
+
+# Optional: Database change log lock table name
+# changeLogLockTableName=DATABASECHANGELOGLOCK
