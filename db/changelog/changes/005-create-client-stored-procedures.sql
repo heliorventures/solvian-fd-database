@@ -162,24 +162,33 @@ CREATE PROCEDURE dbo.GetClientByPagination
     @PageNumber INT = 1,
     @PageSize INT = 10,
     @SortColumn NVARCHAR(50) = 'ClientId',
-    @SortDirection NVARCHAR(4) = 'ASC'
+    @SortDirection NVARCHAR(4) = 'ASC',
+    @ClientName VARCHAR(255) = NULL,
+    @BatchId INT = NULL,
+    @FDNumber NVARCHAR(50) = NULL
 AS
 BEGIN
     DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
     DECLARE @SQL NVARCHAR(MAX);
 
-    SET @SQL = '
+    SET @SQL = N'
         WITH ClientPaged AS (
             SELECT *, COUNT(*) OVER() AS TotalRecords
             FROM dbo.Client
             WHERE IsActive = 1
+              AND (@ClientName IS NULL OR ClientName LIKE ''%'' + @ClientName + ''%'')
+              AND (@BatchId IS NULL OR BatchId = @BatchId)
+              AND (@FDNumber IS NULL OR FDNumber = @FDNumber)
         )
         SELECT *
         FROM ClientPaged
         ORDER BY ' + QUOTENAME(@SortColumn) + ' ' + @SortDirection + '
-        OFFSET ' + CAST(@Offset AS NVARCHAR) + ' ROWS
-        FETCH NEXT ' + CAST(@PageSize AS NVARCHAR) + ' ROWS ONLY';
+        OFFSET @Offset ROWS
+        FETCH NEXT @PageSize ROWS ONLY';
 
-    EXEC sp_executesql @SQL;
+    EXEC sp_executesql 
+        @SQL,
+        N'@ClientName VARCHAR(255), @BatchId INT, @FDNumber NVARCHAR(50), @Offset INT, @PageSize INT',
+        @ClientName, @BatchId, @FDNumber, @Offset, @PageSize;
 END
 GO
