@@ -23,8 +23,17 @@ kabinator-database/
 │           ├── 002-create-client-table.sql   # Client table
 │           ├── 003-create-user-role-permission-tables.sql  # User management tables
 │           ├── 004-create-batch-details-tables.sql         # BatchDetails and SubBatchDetails
-│           ├── 005-create-stored-procedures.sql            # All stored procedures
-│           └── 006-insert-initial-data.sql                 # Initial data
+│           ├── 005-create-client-stored-procedures.sql     # Client stored procedures
+│           ├── 006-create-user-stored-procedures.sql       # User stored procedures
+│           ├── 007-create-role-stored-procedures.sql       # Role stored procedures
+│           ├── 008-create-permission-stored-procedures.sql # Permission stored procedures
+│           ├── 009-create-rolepermission-stored-procedures.sql # RolePermission stored procedures
+│           ├── 010-create-userrole-stored-procedures.sql   # UserRole stored procedures
+│           ├── 011-create-batch-stored-procedures.sql      # Batch stored procedures
+│           ├── 012-create-batchdetails-stored-procedures.sql # BatchDetails stored procedures
+│           ├── 013-create-subbatchdetails-stored-procedures.sql # SubBatchDetails stored procedures
+│           ├── 014-create-batchstatus-stored-procedures.sql # BatchStatus stored procedures
+│           └── 015-insert-initial-data.sql                 # Initial data
 └── lib/                          # Database drivers (create this directory)
 ```
 
@@ -112,13 +121,69 @@ This project uses Liquibase SQL format instead of XML, which provides:
 9. **BatchDetails** - Detailed batch information
 10. **SubBatchDetails** - Sub-batch details with status
 
-### Stored Procedures
+### Stored Procedures (Organized by Entity)
 
-The project includes comprehensive stored procedures for:
-- CRUD operations on all tables
-- Pagination support for Client table
-- Batch management operations
-- User and role management
+The project includes comprehensive stored procedures organized in separate files:
+
+#### Client Procedures (`005-create-client-stored-procedures.sql`)
+- `InsertClient` - Create new client records
+- `UpdateClient` - Update existing client information
+- `DeleteClient` - Soft delete client records
+- `GetClientByClientId` - Retrieve client by ID
+- `GetClientByPagination` - Paginated client listing with sorting
+
+#### User Procedures (`006-create-user-stored-procedures.sql`)
+- `InsertUser` - Create new user accounts
+- `UpdateUser` - Update user information
+- `DeleteUser` - Soft delete user accounts
+- `GetUserById` - Retrieve user by ID
+- `GetUsers` - List all active users
+
+#### Role Procedures (`007-create-role-stored-procedures.sql`)
+- `InsertRole` - Create new roles
+- `UpdateRole` - Update role information
+- `DeleteRole` - Soft delete roles
+- `GetRoleById` - Retrieve role by ID
+
+#### Permission Procedures (`008-create-permission-stored-procedures.sql`)
+- `InsertPermission` - Create new permissions
+- `UpdatePermission` - Update permission information
+- `DeletePermission` - Soft delete permissions
+- `GetPermissionById` - Retrieve permission by ID
+
+#### RolePermission Procedures (`009-create-rolepermission-stored-procedures.sql`)
+- `InsertRolePermission` - Assign permissions to roles
+- `DeleteRolePermission` - Remove specific role-permission mapping
+- `DeleteRolePermissionByRole` - Remove all permissions for a role
+
+#### UserRole Procedures (`010-create-userrole-stored-procedures.sql`)
+- `InsertUserRole` - Assign roles to users
+- `DeleteUserRole` - Remove specific user-role mapping
+- `DeleteUserRoleByUser` - Remove all roles for a user
+
+#### Batch Procedures (`011-create-batch-stored-procedures.sql`)
+- `GetBatch` - Retrieve batch information
+- `InsertBatch` - Create new batches
+- `UpdateBatch` - Update batch information
+- `DeleteBatch` - Delete batches
+
+#### BatchDetails Procedures (`012-create-batchdetails-stored-procedures.sql`)
+- `GetBatchDetails` - Retrieve batch details
+- `InsertBatchDetails` - Create new batch details
+- `UpdateBatchDetails` - Update batch details
+- `DeleteBatchDetails` - Delete batch details
+
+#### SubBatchDetails Procedures (`013-create-subbatchdetails-stored-procedures.sql`)
+- `GetSubBatchDetails` - Retrieve sub-batch details
+- `InsertSubBatchDetails` - Create new sub-batch details
+- `UpdateSubBatchDetails` - Update sub-batch details
+- `DeleteSubBatchDetails` - Delete sub-batch details
+
+#### BatchStatus Procedures (`014-create-batchstatus-stored-procedures.sql`)
+- `GetBatchStatus` - Retrieve batch status information
+- `InsertBatchStatus` - Create new batch statuses
+- `UpdateBatchStatus` - Update batch status information
+- `DeleteBatchStatus` - Delete batch statuses
 
 ## Change Management
 
@@ -151,6 +216,7 @@ CREATE TABLE dbo.Example (
 - Test changes in a development environment first
 - Use rollback tags for major releases
 - Keep SQL statements simple and readable
+- Organize stored procedures by entity for better maintainability
 
 ## Troubleshooting
 
@@ -182,3 +248,4 @@ For issues related to:
 
 - **v1.0.0**: Initial database schema with all tables and stored procedures
 - **v1.1.0**: Converted from XML to SQL format for better maintainability
+- **v1.2.0**: Separated stored procedures into individual files by entity for better organization

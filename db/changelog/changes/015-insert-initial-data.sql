@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset kabinator:006-insert-initial-data
+--changeset kabinator:015-insert-initial-data
 --comment Insert initial data for BatchStatus table
 
 -- Insert initial batch statuses

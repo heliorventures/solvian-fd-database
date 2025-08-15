@@ -20,10 +20,46 @@
 --comment Create BatchDetails and SubBatchDetails tables
 --include db/changelog/changes/004-create-batch-details-tables.sql
 
---changeset kabinator:005-create-stored-procedures
---comment Create all stored procedures for the database
---include db/changelog/changes/005-create-stored-procedures.sql
+--changeset kabinator:005-create-client-stored-procedures
+--comment Create Client stored procedures
+--include db/changelog/changes/005-create-client-stored-procedures.sql
 
---changeset kabinator:006-insert-initial-data
+--changeset kabinator:006-create-user-stored-procedures
+--comment Create User stored procedures
+--include db/changelog/changes/006-create-user-stored-procedures.sql
+
+--changeset kabinator:007-create-role-stored-procedures
+--comment Create Role stored procedures
+--include db/changelog/changes/007-create-role-stored-procedures.sql
+
+--changeset kabinator:008-create-permission-stored-procedures
+--comment Create Permission stored procedures
+--include db/changelog/changes/008-create-permission-stored-procedures.sql
+
+--changeset kabinator:009-create-rolepermission-stored-procedures
+--comment Create RolePermission stored procedures
+--include db/changelog/changes/009-create-rolepermission-stored-procedures.sql
+
+--changeset kabinator:010-create-userrole-stored-procedures
+--comment Create UserRole stored procedures
+--include db/changelog/changes/010-create-userrole-stored-procedures.sql
+
+--changeset kabinator:011-create-batch-stored-procedures
+--comment Create Batch stored procedures
+--include db/changelog/changes/011-create-batch-stored-procedures.sql
+
+--changeset kabinator:012-create-batchdetails-stored-procedures
+--comment Create BatchDetails stored procedures
+--include db/changelog/changes/012-create-batchdetails-stored-procedures.sql
+
+--changeset kabinator:013-create-subbatchdetails-stored-procedures
+--comment Create SubBatchDetails stored procedures
+--include db/changelog/changes/013-create-subbatchdetails-stored-procedures.sql
+
+--changeset kabinator:014-create-batchstatus-stored-procedures
+--comment Create BatchStatus stored procedures
+--include db/changelog/changes/014-create-batchstatus-stored-procedures.sql
+
+--changeset kabinator:015-insert-initial-data
 --comment Insert initial data for BatchStatus table
---include db/changelog/changes/006-insert-initial-data.sql
+--include db/changelog/changes/015-insert-initial-data.sql
