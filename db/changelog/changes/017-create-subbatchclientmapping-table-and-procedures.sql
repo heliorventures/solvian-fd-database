@@ -218,36 +218,42 @@ BEGIN
 END;
 
 -- Create GetBatchDetailsByPagination stored procedure
-CREATE PROCEDURE dbo.GetBatchDetailsByPagination
-    @PageNumber INT = 1,
-    @PageSize INT = 10
+CREATE PROCEDURE [dbo].[GetBatchDetailsByPagination]
+	@PageNumber INT = 1,
+	@PageSize INT = 10,
+	@Year INT = NULL,
+	@Month INT = NULL,
+	@BatchId INt  = null
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    WITH BatchWithTotals AS
-    (
-        SELECT 
-            bd.BatchDetailId,
-            bd.Year,
-            bd.Month,
-            bd.Name,
-            SUM(ISNULL(sbd.NoOfFD,0)) AS TotalFD,
-            SUM(ISNULL(sbd.VPPAmount,0)) AS TotalVPP,
-            SUM(ISNULL(sbd.NCLTAmount,0)) AS TotalNCLT,
-            bd.CreatedDate
-        FROM dbo.BatchDetails bd
-        LEFT JOIN dbo.SubBatchDetails sbd
-            ON bd.BatchDetailId = sbd.BatchDetailId
-        GROUP BY 
-            bd.BatchDetailId, bd.Year, bd.Month, bd.BatchId, bd.Name, bd.CreatedDate
-    )
-    SELECT *
-    FROM BatchWithTotals
-    ORDER BY CreatedDate DESC
-    OFFSET (@PageNumber - 1) * @PageSize ROWS
-    FETCH NEXT @PageSize ROWS ONLY;
-END;
+	WITH BatchWithTotals AS
+	(
+		SELECT 
+			bd.BatchDetailId,
+			bd.Year,
+			bd.Month,
+			bd.Name,
+			SUM(ISNULL(sbd.NoOfFD,0)) AS TotalFD,
+			SUM(ISNULL(sbd.VPPAmount,0)) AS TotalVPP,
+			SUM(ISNULL(sbd.NCLTAmount,0)) AS TotalNCLT,
+			bd.CreatedDate
+		FROM dbo.BatchDetails bd
+		LEFT JOIN dbo.SubBatchDetails sbd
+			ON bd.BatchDetailId = sbd.BatchDetailId
+		WHERE (@Year IS NULL OR bd.Year = @Year)
+			AND (@Month IS NULL OR bd.Month = @Month)
+			AND (@BatchId IS NULL OR bd.BatchId = @BatchId)
+		GROUP BY 
+			bd.BatchDetailId, bd.Year, bd.Month, bd.BatchId, bd.Name, bd.CreatedDate
+	)
+	SELECT *
+	FROM BatchWithTotals
+	ORDER BY CreatedDate DESC
+	OFFSET (@PageNumber - 1) * @PageSize ROWS
+	FETCH NEXT @PageSize ROWS ONLY;
+END
 
 -- Create GetSubBatchDetails stored procedure
 CREATE PROCEDURE [dbo].[GetSubBatchDetails]
