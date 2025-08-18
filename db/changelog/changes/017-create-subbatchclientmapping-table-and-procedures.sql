@@ -24,7 +24,7 @@ CREATE TABLE dbo.SubBatchClientMapping
 );
 
 -- Create OperationBatchCreation stored procedure
-CREATE PROCEDURE dbo.OperationBatchCreation
+CREATE PROCEDURE [dbo].[OperationBatchCreation]
     @Year INT,
     @Month INT,
     @BatchId INT
@@ -35,7 +35,16 @@ BEGIN
     BEGIN TRY
         DECLARE @NewBatchDetailId INT;
         DECLARE @BatchName NVARCHAR(200);
-        DECLARE @BatchSize INT = 10;
+		DECLARE @BatchSize INT = 10;
+		DECLARE @IsNCLT bit;
+		
+		SELECT @IsNCLT = CAST([Value] AS BIT)
+		FROM Configuration 
+		WHERE [Key] = 'IsNCLT';
+
+		SELECT @BatchSize = CAST([Value] AS INT)
+		FROM Configuration 
+		WHERE [Key] = 'BATCHSIZE';
 
         -- Check for duplicate BatchDetails
         IF EXISTS (
@@ -83,9 +92,9 @@ BEGIN
                         WHEN OwnershipPer = 0 THEN NULL
                         WHEN OwnershipPer = 40 THEN
                             (0.4 * FDAmount - VPPPaid) / Tenure
-                        WHEN OwnershipPer = 100 AND IsNCLT = 0 THEN
+                        WHEN OwnershipPer = 100 AND @IsNCLT = 0 THEN
                             (FDAmount - AmountPaid) / Tenure
-                        WHEN OwnershipPer = 100 AND IsNCLT = 1 THEN
+                        WHEN OwnershipPer = 100 AND @IsNCLT = 1 THEN
                             CASE
                                 WHEN (0.4 * FDAmount - VPPPaid) > 0 THEN
                                     (0.4 * FDAmount - VPPPaid) / Tenure
@@ -113,6 +122,9 @@ BEGIN
 
         DECLARE @SubBatchNum INT;
         DECLARE @RowCount INT, @Counter INT, @CurrentSubBatchDetailId INT;
+		DECLARE @subBatchName NVARCHAR(250);
+		DECLARE @FileOperationStatusId INT;
+		SELECT @FileOperationStatusId = FileOperationStatusId from FileOperationStatus where [Name] ='Ready To Download';
 
         ------------------------
         -- BANK OF MAHARASHTRA
@@ -124,8 +136,9 @@ BEGIN
 
         WHILE @Counter <= @RowCount
         BEGIN
+			SET @subBatchName = CAST(@Year AS NVARCHAR(10)) + '_' + CAST(@Month AS NVARCHAR(10)) +'_' + @BatchName + '-' + CAST(@SubBatchNum AS NVARCHAR(10));
             INSERT INTO dbo.SubBatchDetails (BatchDetailId, SubBatchName, BatchStatusId, BankType)
-            VALUES (@NewBatchDetailId, CAST(@Year AS NVARCHAR(10)) + '_' + CAST(@Month AS NVARCHAR(10)) +'_' + @BatchName + '-' + CAST(@SubBatchNum AS NVARCHAR(10)), 1, 'BANK OF MAHARASHTRA');
+            VALUES (@NewBatchDetailId, @subBatchName, 1, 'BANK OF MAHARASHTRA');
 
             SET @CurrentSubBatchDetailId = SCOPE_IDENTITY();
 
@@ -154,6 +167,20 @@ BEGIN
                 WHERE SubBatchDetailId = @CurrentSubBatchDetailId
                 GROUP BY SubBatchDetailId
             ) AS agg ON s.SubBatchDetailId = agg.SubBatchDetailId;
+
+			IF @IsNCLT = 0 
+			BEGIN
+				INSERT INTO FileOperation(Type,DownloadFileName,FileOperationStatusId,SubBatchDetailId)
+				VALUES ('VPP',@subBatchName + '_VPP',@FileOperationStatusId,@CurrentSubBatchDetailId)
+			END
+			ELSE 
+			BEGIN 
+				INSERT INTO FileOperation(Type,DownloadFileName,FileOperationStatusId,SubBatchDetailId)
+				VALUES ('VPP',@subBatchName + '_VPP',@FileOperationStatusId,@CurrentSubBatchDetailId)
+
+				INSERT INTO FileOperation(Type,DownloadFileName,FileOperationStatusId,SubBatchDetailId)
+				VALUES ('NCLT',@subBatchName + '_NCLT',@FileOperationStatusId,@CurrentSubBatchDetailId)
+			END
 
             SET @Counter += @BatchSize;
             SET @SubBatchNum += 1;
@@ -199,6 +226,20 @@ BEGIN
                 WHERE SubBatchDetailId = @CurrentSubBatchDetailId
                 GROUP BY SubBatchDetailId
             ) AS agg ON s.SubBatchDetailId = agg.SubBatchDetailId;
+
+			IF @IsNCLT = 0 
+			BEGIN
+				INSERT INTO FileOperation(Type,DownloadFileName,FileOperationStatusId,SubBatchDetailId)
+				VALUES ('VPP',@subBatchName + '_VPP',@FileOperationStatusId,@CurrentSubBatchDetailId)
+			END
+			ELSE 
+			BEGIN 
+				INSERT INTO FileOperation(Type,DownloadFileName,FileOperationStatusId,SubBatchDetailId)
+				VALUES ('VPP',@subBatchName + '_VPP',@FileOperationStatusId,@CurrentSubBatchDetailId)
+
+				INSERT INTO FileOperation(Type,DownloadFileName,FileOperationStatusId,SubBatchDetailId)
+				VALUES ('NCLT',@subBatchName + '_NCLT',@FileOperationStatusId,@CurrentSubBatchDetailId)
+			END
 
             SET @Counter += @BatchSize;
             SET @SubBatchNum += 1;

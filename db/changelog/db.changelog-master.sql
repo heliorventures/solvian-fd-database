@@ -71,3 +71,7 @@
 --changeset kabinator:017-create-subbatchclientmapping-table-and-procedures
 --comment Create SubBatchClientMapping table and related stored procedures
 --include db/changelog/changes/017-create-subbatchclientmapping-table-and-procedures.sql
+
+--changeset kabinator:018-create-configuration-and-file-operation-tables
+--comment Create Configuration, FileOperationStatus, FileOperation tables and related stored procedures
+--include db/changelog/changes/018-create-configuration-and-file-operation-tables.sql
