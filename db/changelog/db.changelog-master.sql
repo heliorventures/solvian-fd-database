@@ -75,3 +75,7 @@
 --changeset kabinator:018-create-configuration-and-file-operation-tables
 --comment Create Configuration, FileOperationStatus, FileOperation tables and related stored procedures
 --include db/changelog/changes/018-create-configuration-and-file-operation-tables.sql
+
+--changeset kabinator:019-update-operation-download-data-stored-procedure
+--comment Update OperationDownloadData stored procedure to use FileOperationId parameter
+--include db/changelog/changes/019-update-operation-download-data-stored-procedure.sql
