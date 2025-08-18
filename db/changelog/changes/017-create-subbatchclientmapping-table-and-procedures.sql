@@ -122,9 +122,6 @@ BEGIN
 
         DECLARE @SubBatchNum INT;
         DECLARE @RowCount INT, @Counter INT, @CurrentSubBatchDetailId INT;
-		DECLARE @subBatchName NVARCHAR(250);
-		DECLARE @FileOperationStatusId INT;
-		SELECT @FileOperationStatusId = FileOperationStatusId from FileOperationStatus where [Name] ='Ready To Download';
 
         ------------------------
         -- BANK OF MAHARASHTRA
@@ -133,12 +130,14 @@ BEGIN
         SET @Counter = 1;
         SELECT @RowCount = COUNT(*) 
         FROM #TempClients WHERE BankName = 'BANK OF MAHARASHTRA';
-
+		DECLARE @subBatchName NVARCHAR(250);
+		DECLARE @FileOperationStatusId INT;
+		SELECT @FileOperationStatusId = FileOperationStatusId from FileOperationStatus where [Name] ='Ready To Download'
         WHILE @Counter <= @RowCount
         BEGIN
 			SET @subBatchName = CAST(@Year AS NVARCHAR(10)) + '_' + CAST(@Month AS NVARCHAR(10)) +'_' + @BatchName + '-' + CAST(@SubBatchNum AS NVARCHAR(10));
-            INSERT INTO dbo.SubBatchDetails (BatchDetailId, SubBatchName, BatchStatusId, BankType)
-            VALUES (@NewBatchDetailId, @subBatchName, 1, 'BANK OF MAHARASHTRA');
+            INSERT INTO dbo.SubBatchDetails (BatchDetailId, SubBatchName, BatchStatusId,BankType)
+            VALUES (@NewBatchDetailId,@subBatchName , 1,'BANK OF MAHARASHTRA');
 
             SET @CurrentSubBatchDetailId = SCOPE_IDENTITY();
 
@@ -181,7 +180,6 @@ BEGIN
 				INSERT INTO FileOperation(Type,DownloadFileName,FileOperationStatusId,SubBatchDetailId)
 				VALUES ('NCLT',@subBatchName + '_NCLT',@FileOperationStatusId,@CurrentSubBatchDetailId)
 			END
-
             SET @Counter += @BatchSize;
             SET @SubBatchNum += 1;
         END
@@ -189,15 +187,16 @@ BEGIN
         ------------------------
         -- OTHER BANKS
         ------------------------
-        SET @SubBatchNum = 1;
+        --SET @SubBatchNum = 1;
         SET @Counter = 1;
         SELECT @RowCount = COUNT(*) 
         FROM #TempClients WHERE BankName <> 'BANK OF MAHARASHTRA';
 
         WHILE @Counter <= @RowCount
         BEGIN
-            INSERT INTO dbo.SubBatchDetails (BatchDetailId, SubBatchName, BatchStatusId, BankType)
-            VALUES (@NewBatchDetailId, CAST(@Year AS NVARCHAR(10)) + '_' + CAST(@Month AS NVARCHAR(10)) +'_' + @BatchName + '-' + CAST(@SubBatchNum AS NVARCHAR(10)), 1, 'OTHER');
+			SET @subBatchName = CAST(@Year AS NVARCHAR(10)) + '_' + CAST(@Month AS NVARCHAR(10)) +'_' + @BatchName + '-' + CAST(@SubBatchNum AS NVARCHAR(10));
+            INSERT INTO dbo.SubBatchDetails (BatchDetailId, SubBatchName, BatchStatusId,BankType)
+            VALUES (@NewBatchDetailId, @subBatchName, 1,'OTHER');
 
             SET @CurrentSubBatchDetailId = SCOPE_IDENTITY();
 
@@ -256,7 +255,7 @@ BEGIN
 
         RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
     END CATCH
-END;
+END
 
 -- Create GetBatchDetailsByPagination stored procedure
 CREATE PROCEDURE [dbo].[GetBatchDetailsByPagination]
