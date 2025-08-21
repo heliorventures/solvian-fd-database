@@ -79,3 +79,11 @@
 --changeset kabinator:019-update-operation-download-data-stored-procedure
 --comment Update OperationDownloadData stored procedure to use FileOperationId parameter
 --include db/changelog/changes/019-update-operation-download-data-stored-procedure.sql
+
+--changeset kabinator:020-add-columns-to-client-table
+--comment Add FamilyCode, City, NetPayable, and AdocPaid columns to Client table
+--include db/changelog/changes/020-add-columns-to-client-table.sql
+
+--changeset kabinator:021-update-client-stored-procedures
+--comment Update Client stored procedures to include new columns (FamilyCode, City, NetPayable, AdocPaid)
+--include db/changelog/changes/021-update-client-stored-procedures.sql
