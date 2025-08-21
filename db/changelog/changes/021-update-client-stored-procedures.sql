@@ -152,7 +152,7 @@ BEGIN
 END
 GO
 
--- GetClientByPagination Stored Procedure (no changes needed - uses SELECT *)
+-- GetClientByPagination Stored Procedure (updated with new search parameters)
 IF OBJECT_ID('dbo.GetClientByPagination', 'P') IS NOT NULL
     DROP PROCEDURE dbo.GetClientByPagination
 GO
@@ -163,7 +163,9 @@ CREATE PROCEDURE dbo.GetClientByPagination
     @SortDirection NVARCHAR(4) = 'ASC',
     @ClientName VARCHAR(255) = NULL,
     @BatchId INT = NULL,
-    @FDNumber NVARCHAR(50) = NULL
+    @FDNumber NVARCHAR(50) = NULL,
+    @City NVARCHAR(100) = NULL,
+    @CompanyName NVARCHAR(255) = NULL
 AS
 BEGIN
     DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
@@ -177,6 +179,8 @@ BEGIN
               AND (@ClientName IS NULL OR ClientName LIKE ''%'' + @ClientName + ''%'')
               AND (@BatchId IS NULL OR BatchId = @BatchId)
               AND (@FDNumber IS NULL OR FDNumber = @FDNumber)
+              AND (@City IS NULL OR City LIKE ''%'' + @City + ''%'')
+              AND (@CompanyName IS NULL OR CompanyName LIKE ''%'' + @CompanyName + ''%'')
         )
         SELECT *
         FROM ClientPaged
@@ -186,7 +190,7 @@ BEGIN
 
     EXEC sp_executesql 
         @SQL,
-        N'@ClientName VARCHAR(255), @BatchId INT, @FDNumber NVARCHAR(50), @Offset INT, @PageSize INT',
-        @ClientName, @BatchId, @FDNumber, @Offset, @PageSize;
+        N'@ClientName VARCHAR(255), @BatchId INT, @FDNumber NVARCHAR(50), @City NVARCHAR(100), @CompanyName NVARCHAR(255), @Offset INT, @PageSize INT',
+        @ClientName, @BatchId, @FDNumber, @City, @CompanyName, @Offset, @PageSize;
 END
 GO
