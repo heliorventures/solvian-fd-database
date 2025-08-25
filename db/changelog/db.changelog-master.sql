@@ -99,3 +99,7 @@
 --changeset kabinator:024-create-updateconfigurationbykey-stored-procedure
 --comment Create UpdateConfigurationByKey stored procedure
 --include db/changelog/changes/024-create-updateconfigurationbykey-stored-procedure.sql
+
+--changeset kabinator:025-create-permissions-and-roles
+--comment Create permissions and roles (admin and readonly) with appropriate permissions
+--include db/changelog/changes/025-create-permissions-and-roles.sql
