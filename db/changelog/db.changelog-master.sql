@@ -95,3 +95,7 @@
 --changeset kabinator:023-create-getconfigurationbykey-stored-procedure
 --comment Create GetConfigurationByKey stored procedure
 --include db/changelog/changes/023-create-getconfigurationbykey-stored-procedure.sql
+
+--changeset kabinator:024-create-updateconfigurationbykey-stored-procedure
+--comment Create UpdateConfigurationByKey stored procedure
+--include db/changelog/changes/024-create-updateconfigurationbykey-stored-procedure.sql
