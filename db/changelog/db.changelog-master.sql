@@ -87,3 +87,7 @@
 --changeset kabinator:021-update-client-stored-procedures
 --comment Update Client stored procedures to include new columns (FamilyCode, City, NetPayable, AdocPaid)
 --include db/changelog/changes/021-update-client-stored-procedures.sql
+
+--changeset kabinator:022-remove-uploadedfiledata-column
+--comment Remove UploadedFileData column from FileOperation table and update related stored procedures
+--include db/changelog/changes/022-remove-uploadedfiledata-column.sql
