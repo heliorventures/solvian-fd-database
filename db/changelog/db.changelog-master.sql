@@ -91,3 +91,7 @@
 --changeset kabinator:022-remove-uploadedfiledata-column
 --comment Remove UploadedFileData column from FileOperation table and update related stored procedures
 --include db/changelog/changes/022-remove-uploadedfiledata-column.sql
+
+--changeset kabinator:023-create-getconfigurationbykey-stored-procedure
+--comment Create GetConfigurationByKey stored procedure
+--include db/changelog/changes/023-create-getconfigurationbykey-stored-procedure.sql
