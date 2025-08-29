@@ -107,3 +107,7 @@
 --changeset kabinator:026-create-client-payment-review-stored-procedure
 --comment Create stored procedure to get client payment status data for review screen
 --include db/changelog/changes/026-create-client-payment-review-stored-procedure.sql
+
+--changeset kabinator:027-add-payment-status-table-and-column
+--comment Create ClientPaymentStatus table and add Status column to SubBatchClientMapping with foreign key constraint
+--include db/changelog/changes/027-add-payment-status-table-and-column.sql

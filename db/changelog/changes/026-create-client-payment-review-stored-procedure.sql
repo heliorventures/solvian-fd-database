@@ -37,10 +37,11 @@ BEGIN
                 WHEN fo.Type = 'VPP' THEN sbcm.VPPAmount 
                 ELSE sbcm.NCLTAmount 
             END AS Amount,
-            NULL AS [Status]
+            ISNULL(cps.StatusName, 'Pending') AS [Status]
         FROM [dbo].[FileOperation] fo
         INNER JOIN [dbo].[SubBatchClientMapping] sbcm ON fo.SubBatchDetailId = sbcm.SubBatchDetailId
         INNER JOIN [dbo].[Client] c ON sbcm.ClientId = c.ClientId
+        LEFT JOIN [dbo].[ClientPaymentStatus] cps ON sbcm.StatusId = cps.ClientPaymentStatusId
         WHERE fo.FileOperationId = @FileOperationId
         ORDER BY c.ClientName;
 
