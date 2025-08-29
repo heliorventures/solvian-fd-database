@@ -103,3 +103,7 @@
 --changeset kabinator:025-create-permissions-and-roles
 --comment Create permissions and roles (admin and readonly) with appropriate permissions
 --include db/changelog/changes/025-create-permissions-and-roles.sql
+
+--changeset kabinator:026-create-client-payment-review-stored-procedure
+--comment Create stored procedure to get client payment status data for review screen
+--include db/changelog/changes/026-create-client-payment-review-stored-procedure.sql
