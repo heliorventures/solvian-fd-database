@@ -65,8 +65,8 @@ BEGIN
     ORDER BY DisplayOrder, StatusName;
 END;
 
--- Create stored procedure to update client payment status
-CREATE PROCEDURE [dbo].[UpdateClientPaymentStatus]
+-- Create stored procedure to update sub batch client mapping
+CREATE PROCEDURE [dbo].[UpdateSubBatchClientMapping]
     @SubBatchClientMappingId INT,
     @StatusId INT,
     @UpdatedBy NVARCHAR(100) = NULL

@@ -1,10 +1,10 @@
 --liquibase formatted sql
 
 --changeset kabinator:026-create-client-payment-review-stored-procedure
---comment Create stored procedure to get client payment status data for review screen
+--comment Create stored procedure to get sub batch client mapping data by file operation id
 
--- Create GetClientPaymentStatusForReview stored procedure
-CREATE PROCEDURE [dbo].[GetClientPaymentStatusForReview]
+-- Create GetSubBatchClientMappingByFileOperationId stored procedure
+CREATE PROCEDURE [dbo].[GetSubBatchClientMappingByFileOperationId]
     @FileOperationId INT
 AS
 BEGIN

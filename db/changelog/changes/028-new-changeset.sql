@@ -1,14 +1,14 @@
 --liquibase formatted sql
 
 --changeset kabinator:028-update-client-payment-after-review-procedure
---comment Create UpdateClientPaymentAfterReview stored procedure and ensure Completed status exists in FileOperationStatus
+--comment Create OperationClientPaymentFinalize stored procedure and ensure Completed status exists in FileOperationStatus
 
--- Create stored procedure to update client payment after review
-IF OBJECT_ID('[dbo].[UpdateClientPaymentAfterReview]', 'P') IS NOT NULL
-    DROP PROCEDURE dbo.[UpdateClientPaymentAfterReview]
+-- Create stored procedure to finalize operation client payment
+IF OBJECT_ID('[dbo].[OperationClientPaymentFinalize]', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.[OperationClientPaymentFinalize]
 GO
 
-CREATE PROCEDURE [dbo].[UpdateClientPaymentAfterReview]
+CREATE PROCEDURE [dbo].[OperationClientPaymentFinalize]
     @FileOperationId INT
 AS
 BEGIN
@@ -82,4 +82,9 @@ GO
 IF NOT EXISTS (SELECT 1 from [dbo].[FileOperationStatus] WHERE [Name] = 'Completed')
 BEGIN 
 	INSERT INTO [dbo].[FileOperationStatus](Name) values ('Completed');
+END
+-- Ensure 'Completed' status exists in FileOperationStatus table
+IF NOT EXISTS (SELECT 1 from [dbo].[FileOperationStatus] WHERE [Name] = 'ReviewCompleted')
+BEGIN 
+	INSERT INTO [dbo].[FileOperationStatus](Name) values ('ReviewCompleted');
 END
