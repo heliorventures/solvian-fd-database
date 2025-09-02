@@ -330,4 +330,92 @@ BEGIN
 
     COMMIT TRANSACTION;
 END;
+Go
+IF OBJECT_ID('[dbo].[GetClientByPagination]', 'P') IS NOT NULL
+    DROP PROCEDURE dbo.[GetClientByPagination]
+GO
+CREATE PROCEDURE [dbo].[GetClientByPagination]
+    @PageNumber INT = 1,
+    @PageSize INT = 10,
+    @SortColumn NVARCHAR(50) = 'ClientId',
+    @SortDirection NVARCHAR(4) = 'ASC',
+    @ClientName VARCHAR(255) = NULL,
+    @BatchId INT = NULL,
+    @FDNumber NVARCHAR(50) = NULL,
+    @City NVARCHAR(100) = NULL,
+    @CompanyName NVARCHAR(255) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @Offset INT = (@PageNumber - 1) * @PageSize;
+    DECLARE @SQL NVARCHAR(MAX);
+    DECLARE @IsNCLT BIT;
+
+    -- Get IsNCLT value from Configuration table
+    SELECT @IsNCLT = CAST([Value] AS BIT)
+    FROM Configuration 
+    WHERE [Key] = 'IsNCLT';
+
+    SET @SQL = N'
+        WITH ClientPaged AS (
+            SELECT 
+                c.*,
+                COUNT(*) OVER() AS TotalRecords,
+
+                -- MonthlyPayable_vpp
+                ISNULL(CAST(
+                    ROUND(
+                        CASE
+                            WHEN c.OwnershipPer = 0 THEN NULL
+                            WHEN c.OwnershipPer = 40 THEN
+                                (0.4 * c.FDAmount - c.VPPPaid) / c.Tenure
+                            WHEN c.OwnershipPer = 100 AND @IsNCLT = 0 THEN
+                                (c.FDAmount - c.AmountPaid) / c.Tenure
+                            WHEN c.OwnershipPer = 100 AND @IsNCLT = 1 THEN
+                                CASE
+                                    WHEN (0.4 * c.FDAmount - c.VPPPaid) > 0 THEN
+                                        (0.4 * c.FDAmount - c.VPPPaid) / c.Tenure
+                                    ELSE NULL
+                                END
+                            ELSE NULL
+                        END, 2
+                    ) AS DECIMAL(18,2)
+                ), 0) AS MonthlyPayable_vpp,
+
+                -- MonthlyPayable_nclt
+                ISNULL(CAST(
+                    ROUND(
+                        CASE
+                            WHEN c.OwnershipPer = 100 AND @IsNCLT = 1 AND (0.4 * c.FDAmount - c.VPPPaid) > 0 THEN
+                                (0.6 * c.FDAmount - c.NCLTPaid) / c.Tenure
+                            WHEN c.OwnershipPer = 100 AND @IsNCLT = 1 AND (0.4 * c.FDAmount - c.VPPPaid) <= 0 THEN
+                                (c.FDAmount - c.AmountPaid) / c.Tenure
+                            ELSE NULL
+                        END, 2
+                    ) AS DECIMAL(18,2)
+                ), 0) AS MonthlyPayable_nclt
+
+            FROM dbo.Client c
+            WHERE c.IsActive = 1
+              AND (@ClientName IS NULL OR c.ClientName LIKE ''%'' + @ClientName + ''%'')
+              AND (@BatchId IS NULL OR c.BatchId = @BatchId)
+              AND (@FDNumber IS NULL OR c.FDNumber = @FDNumber)
+              AND (@City IS NULL OR c.City LIKE ''%'' + @City + ''%'')
+              AND (@CompanyName IS NULL OR c.CompanyName LIKE ''%'' + @CompanyName + ''%'')
+        )
+        SELECT *
+        FROM ClientPaged
+        ORDER BY ' + QUOTENAME(@SortColumn) + ' ' + @SortDirection + '
+        OFFSET @Offset ROWS
+        FETCH NEXT @PageSize ROWS ONLY';
+
+    EXEC sp_executesql 
+        @SQL,
+        N'@ClientName VARCHAR(255), @BatchId INT, @FDNumber NVARCHAR(50), 
+          @City NVARCHAR(100), @CompanyName NVARCHAR(255), @Offset INT, 
+          @PageSize INT, @IsNCLT BIT',
+        @ClientName, @BatchId, @FDNumber, @City, @CompanyName, @Offset, @PageSize, @IsNCLT;
+END;
+GO
 
