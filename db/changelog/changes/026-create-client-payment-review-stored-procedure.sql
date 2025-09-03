@@ -14,14 +14,14 @@ BEGIN
         -- Validate input parameter
         IF @FileOperationId IS NULL OR @FileOperationId <= 0
         BEGIN
-            RAISERROR('Invalid FileOperationId provided. Must be a positive integer.', 16, 1);
+            RAISERROR('Validation failed: Invalid FileOperationId provided. Must be a positive integer.', 16, 1);
             RETURN;
         END
 
         -- Check if FileOperationId exists
         IF NOT EXISTS (SELECT 1 FROM [dbo].[FileOperation] WHERE FileOperationId = @FileOperationId)
         BEGIN
-            RAISERROR('FileOperationId %d does not exist.', 16, 1, @FileOperationId);
+            RAISERROR('Record not found: FileOperationId %d does not exist.', 16, 1, @FileOperationId);
             RETURN;
         END
 

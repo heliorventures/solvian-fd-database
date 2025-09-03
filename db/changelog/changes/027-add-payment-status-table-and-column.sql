@@ -78,27 +78,27 @@ BEGIN
         -- Validate input parameters
         IF @SubBatchClientMappingId IS NULL OR @SubBatchClientMappingId <= 0
         BEGIN
-            RAISERROR('Invalid SubBatchClientMappingId provided. Must be a positive integer.', 16, 1);
+            RAISERROR('Validation failed: Invalid SubBatchClientMappingId provided. Must be a positive integer.', 16, 1);
             RETURN;
         END
         
         IF @StatusId IS NULL OR @StatusId <= 0
         BEGIN
-            RAISERROR('Invalid StatusId provided. Must be a positive integer.', 16, 1);
+            RAISERROR('Validation failed: Invalid StatusId provided. Must be a positive integer.', 16, 1);
             RETURN;
         END
         
         -- Check if SubBatchClientMappingId exists
         IF NOT EXISTS (SELECT 1 FROM dbo.SubBatchClientMapping WHERE SubBatchClientMappingId = @SubBatchClientMappingId)
         BEGIN
-            RAISERROR('SubBatchClientMappingId %d does not exist.', 16, 1, @SubBatchClientMappingId);
+            RAISERROR('Record not found: SubBatchClientMappingId %d does not exist.', 16, 1, @SubBatchClientMappingId);
             RETURN;
         END
         
         -- Check if StatusId exists
         IF NOT EXISTS (SELECT 1 FROM dbo.ClientPaymentStatus WHERE ClientPaymentStatusId = @StatusId AND IsActive = 1)
         BEGIN
-            RAISERROR('StatusId %d does not exist or is not active.', 16, 1, @StatusId);
+            RAISERROR('Record not found: StatusId %d does not exist or is not active.', 16, 1, @StatusId);
             RETURN;
         END
         

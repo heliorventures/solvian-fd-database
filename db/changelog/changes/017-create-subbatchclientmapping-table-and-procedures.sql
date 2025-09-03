@@ -55,7 +55,7 @@ BEGIN
               AND BatchId = @BatchId
         )
         BEGIN
-            RAISERROR('BatchDetails already exists for the given Year, Month, and BatchId.', 16, 1);
+            RAISERROR('Duplicate entry: BatchDetails already exists for the given Year, Month, and BatchId.', 16, 1);
             RETURN;
         END
 

@@ -111,3 +111,15 @@
 --changeset kabinator:027-add-payment-status-table-and-column
 --comment Create ClientPaymentStatus table and add Status column to SubBatchClientMapping with foreign key constraint
 --include db/changelog/changes/027-add-payment-status-table-and-column.sql
+
+--changeset kabinator:028-update-client-payment-after-review-procedure
+--comment Create OperationClientPaymentFinalize stored procedure and ensure Completed status exists in FileOperationStatus
+--include db/changelog/changes/028-new-changeset.sql
+
+--changeset kabinator:029-create-operation-batch-creation-procedure
+--comment Create OperationBatchCreation stored procedure for batch creation with sub-batch processing
+--include db/changelog/changes/029-create-operation-batch-creation-procedure.sql
+
+--changeset kabinator:030-update-stored-procedure-names-and-error-prefixes
+--comment Update stored procedure names and add error message prefixes for API identification
+--include db/changelog/changes/030-update-stored-procedure-names-and-error-prefixes.sql

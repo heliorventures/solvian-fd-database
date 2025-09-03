@@ -41,12 +41,12 @@ BEGIN
               AND BatchId = @BatchId
         )
         BEGIN
-            RAISERROR('BatchDetails already exists for the given Year, Month, and BatchId.', 16, 1);
+            RAISERROR('Duplicate entry: BatchDetails already exists for the given Year, Month, and BatchId.', 16, 1);
             RETURN;
         END
 		IF EXISTS (SELECT * FROM dbo.BatchDetails WHERE IsActive = 1)
 		BEGIN
-			RAISERROR('Batch is already in process. Please complete the batch before generating a new batch.', 16, 1);
+			RAISERROR('Business rule violation: Batch is already in process. Please complete the batch before generating a new batch.', 16, 1);
             RETURN;
 		END
 
