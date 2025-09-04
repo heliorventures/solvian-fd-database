@@ -123,3 +123,11 @@
 --changeset kabinator:030-update-stored-procedure-names-and-error-prefixes
 --comment Update stored procedure names and add error message prefixes for API identification
 --include db/changelog/changes/030-update-stored-procedure-names-and-error-prefixes.sql
+
+--changeset kabinator:031-create-get-user-roles-procedure
+--comment Create GetUserRoles stored procedure to retrieve active user roles
+--include db/changelog/changes/031-create-get-user-roles-procedure.sql
+
+--changeset kabinator:032-update-get-batch-details-by-pagination-procedure
+--comment Update GetBatchDetailsByPagination stored procedure to add BatchId parameter and improve filtering
+--include db/changelog/changes/032-update-get-batch-details-by-pagination-procedure.sql
