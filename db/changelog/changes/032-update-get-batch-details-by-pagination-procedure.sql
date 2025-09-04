@@ -29,7 +29,7 @@ BEGIN
 			SUM(ISNULL(sbd.VPPAmount,0)) AS TotalVPP,
 			SUM(ISNULL(sbd.NCLTAmount,0)) AS TotalNCLT,
 			bd.CreatedDate,
-			IIF(bd.IsActive = 1, 'InProgress', 'Completed') as status
+			IIF(bd.IsActive = 1, 'InProgress', 'Completed') as Status
 		FROM dbo.BatchDetails bd
 		LEFT JOIN dbo.SubBatchDetails sbd
 			ON bd.BatchDetailId = sbd.BatchDetailId
