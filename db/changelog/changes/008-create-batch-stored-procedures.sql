@@ -5,20 +5,17 @@
 
 -- Insert Batch stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertBatch
-    @BatchName NVARCHAR(100),
-    @BatchDescription NVARCHAR(500) = NULL,
-    @BatchStatusId INT,
-    @CreatedBy NVARCHAR(50)
+    @BatchName NVARCHAR(100)
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
         INSERT INTO dbo.Batch (
-            BatchName, BatchDescription, BatchStatusId, CreatedBy
+            BatchName
         )
         VALUES (
-            @BatchName, @BatchDescription, @BatchStatusId, @CreatedBy
+            @BatchName
         );
         
         SELECT SCOPE_IDENTITY() AS BatchId;
@@ -31,21 +28,14 @@ END;
 -- Update Batch stored procedure
 CREATE OR ALTER PROCEDURE dbo.UpdateBatch
     @BatchId INT,
-    @BatchName NVARCHAR(100),
-    @BatchDescription NVARCHAR(500) = NULL,
-    @BatchStatusId INT,
-    @ModifiedBy NVARCHAR(50)
+    @BatchName NVARCHAR(100)
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
         UPDATE dbo.Batch SET
-            BatchName = @BatchName,
-            BatchDescription = @BatchDescription,
-            BatchStatusId = @BatchStatusId,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            BatchName = @BatchName
         WHERE BatchId = @BatchId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -63,12 +53,9 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        b.BatchId, b.BatchName, b.BatchDescription, b.BatchStatusId,
-        bs.StatusName, bs.Description AS StatusDescription,
-        b.CreatedDate, b.CreatedBy, b.ModifiedDate, b.ModifiedBy
-    FROM dbo.Batch b
-    INNER JOIN dbo.BatchStatus bs ON b.BatchStatusId = bs.BatchStatusId
-    WHERE b.BatchId = @BatchId;
+        BatchId, BatchName, CreatedDate
+    FROM dbo.Batch
+    WHERE BatchId = @BatchId;
 END;
 
 -- Get all Batches stored procedure
@@ -78,12 +65,9 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        b.BatchId, b.BatchName, b.BatchDescription, b.BatchStatusId,
-        bs.StatusName, bs.Description AS StatusDescription,
-        b.CreatedDate, b.CreatedBy, b.ModifiedDate, b.ModifiedBy
-    FROM dbo.Batch b
-    INNER JOIN dbo.BatchStatus bs ON b.BatchStatusId = bs.BatchStatusId
-    ORDER BY b.CreatedDate DESC;
+        BatchId, BatchName, CreatedDate
+    FROM dbo.Batch
+    ORDER BY CreatedDate DESC;
 END;
 
 -- Delete Batch stored procedure
@@ -104,19 +88,17 @@ END;
 
 -- Insert BatchStatus stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertBatchStatus
-    @StatusName NVARCHAR(50),
-    @Description NVARCHAR(200) = NULL,
-    @CreatedBy NVARCHAR(50)
+    @StatusName NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
         INSERT INTO dbo.BatchStatus (
-            StatusName, Description, CreatedBy
+            StatusName
         )
         VALUES (
-            @StatusName, @Description, @CreatedBy
+            @StatusName
         );
         
         SELECT SCOPE_IDENTITY() AS BatchStatusId;
@@ -133,9 +115,7 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        BatchStatusId, StatusName, Description, IsActive,
-        CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        BatchStatusId, StatusName, CreatedDate, ModifiedDate
     FROM dbo.BatchStatus
-    WHERE IsActive = 1
     ORDER BY StatusName;
 END;

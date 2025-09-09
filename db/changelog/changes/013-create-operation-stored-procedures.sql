@@ -26,8 +26,8 @@ BEGIN
         SET @BatchId = SCOPE_IDENTITY();
         
         -- Insert BatchDetails
-        INSERT INTO dbo.BatchDetails (BatchId, DetailsName, DetailsDescription, CreatedBy)
-        VALUES (@BatchId, @BatchName + ' Details', @BatchDescription, @CreatedBy);
+        INSERT INTO dbo.BatchDetails (BatchId, Year, Month, Name)
+        VALUES (@BatchId, YEAR(GETDATE()), MONTH(GETDATE()), @BatchName + ' Details');
         
         SET @BatchDetailsId = SCOPE_IDENTITY();
         
@@ -36,13 +36,13 @@ BEGIN
         BEGIN
             -- This would typically parse JSON and insert SubBatchDetails
             -- For now, we'll create a default sub-batch detail
-            INSERT INTO dbo.SubBatchDetails (BatchDetailsId, SubBatchName, SubBatchDescription, Status, CreatedBy)
-            VALUES (@BatchDetailsId, @BatchName + ' Sub-Batch', 'Default sub-batch', 'Pending', @CreatedBy);
+            INSERT INTO dbo.SubBatchDetails (SubBatchName, BatchDetailId, BatchStatusId, Amount)
+            VALUES (@BatchName + ' Sub-Batch', @BatchDetailsId, 1, 0);
         END
         
         COMMIT TRANSACTION;
         
-        SELECT @BatchId AS BatchId, @BatchDetailsId AS BatchDetailsId;
+        SELECT @BatchId AS BatchId, @BatchDetailsId AS BatchDetailId;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
@@ -67,24 +67,22 @@ BEGIN
         
         -- Update SubBatchClientMapping with payment status
         UPDATE dbo.SubBatchClientMapping SET
-            Status = @PaymentStatusId,
-            Amount = ISNULL(@Amount, Amount),
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            StatusId = @PaymentStatusId,
+            VPPAmount = ISNULL(@Amount, VPPAmount),
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE SubBatchClientMappingId = @SubBatchClientMappingId;
         
         -- Update related SubBatchDetails status if needed
         UPDATE sbd SET
-            Status = CASE 
-                WHEN @PaymentStatusId = 2 THEN 'Approved' -- 2 = Approved
-                WHEN @PaymentStatusId = 3 THEN 'Rejected' -- 3 = Rejected
-                WHEN @PaymentStatusId = 4 THEN 'Processed' -- 4 = Processed
-                ELSE sbd.Status
-            END,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            BatchStatusId = CASE 
+                WHEN @PaymentStatusId = 2 THEN 2 -- Approved
+                WHEN @PaymentStatusId = 3 THEN 3 -- Rejected
+                WHEN @PaymentStatusId = 4 THEN 4 -- Processed
+                ELSE sbd.BatchStatusId
+            END
         FROM dbo.SubBatchDetails sbd
-        INNER JOIN dbo.SubBatchClientMapping sbcm ON sbd.SubBatchDetailsId = sbcm.SubBatchDetailsId
+        INNER JOIN dbo.SubBatchClientMapping sbcm ON sbd.SubBatchDetailId = sbcm.SubBatchDetailId
         WHERE sbcm.SubBatchClientMappingId = @SubBatchClientMappingId;
         
         COMMIT TRANSACTION;
@@ -110,15 +108,16 @@ BEGIN
     BEGIN TRY
         -- Update FileOperation with download data
         UPDATE dbo.FileOperation SET
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            DownloadedDate = GETDATE(),
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE FileOperationId = @FileOperationId;
         
         -- Update FileOperationStatus to Completed
         UPDATE dbo.FileOperation SET
             FileOperationStatusId = 3, -- 3 = Completed
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE FileOperationId = @FileOperationId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -148,9 +147,9 @@ BEGIN
                 WHEN @IsValid = 1 THEN 3 -- Completed
                 ELSE 4 -- Failed
             END,
-            ErrorMessage = @ErrorMessage,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            Comment = @ErrorMessage,
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE FileOperationId = @FileOperationId;
         
         -- If validation failed, update related records
@@ -158,19 +157,17 @@ BEGIN
         BEGIN
             -- Update related SubBatchDetails status to Failed
             UPDATE sbd SET
-                Status = 'Failed',
-                ModifiedDate = GETUTCDATE(),
-                ModifiedBy = @ModifiedBy
+                BatchStatusId = 4 -- Failed status
             FROM dbo.SubBatchDetails sbd
-            INNER JOIN dbo.SubBatchClientMapping sbcm ON sbd.SubBatchDetailsId = sbcm.SubBatchDetailsId
-            WHERE sbcm.SubBatchDetailsId IN (
-                SELECT SubBatchDetailsId 
+            INNER JOIN dbo.SubBatchClientMapping sbcm ON sbd.SubBatchDetailId = sbcm.SubBatchDetailId
+            WHERE sbcm.SubBatchDetailId IN (
+                SELECT SubBatchDetailId 
                 FROM dbo.SubBatchClientMapping 
-                WHERE SubBatchDetailsId IN (
-                    SELECT SubBatchDetailsId 
+                WHERE SubBatchDetailId IN (
+                    SELECT SubBatchDetailId 
                     FROM dbo.SubBatchDetails 
-                    WHERE BatchDetailsId IN (
-                        SELECT BatchDetailsId 
+                    WHERE BatchDetailId IN (
+                        SELECT BatchDetailId 
                         FROM dbo.BatchDetails 
                         WHERE BatchId IN (
                             SELECT BatchId 
@@ -206,9 +203,9 @@ BEGIN
     BEGIN TRY
         -- Update SubBatchClientMapping with review results
         UPDATE dbo.SubBatchClientMapping SET
-            Status = @PaymentStatusId,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            StatusId = @PaymentStatusId,
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE SubBatchClientMappingId = @SubBatchClientMappingId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -229,9 +226,9 @@ BEGIN
     
     BEGIN TRY
         UPDATE dbo.SubBatchClientMapping SET
-            Status = @Status,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            StatusId = @Status,
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE SubBatchClientMappingId = @SubBatchClientMappingId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -255,12 +252,12 @@ BEGIN
     
     BEGIN TRY
         UPDATE dbo.SubBatchClientMapping SET
-            SubBatchDetailsId = @SubBatchDetailsId,
+            SubBatchDetailId = @SubBatchDetailsId,
             ClientId = @ClientId,
-            Status = ISNULL(@Status, Status),
-            Amount = ISNULL(@Amount, Amount),
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            StatusId = ISNULL(@Status, StatusId),
+            VPPAmount = ISNULL(@Amount, VPPAmount),
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE SubBatchClientMappingId = @SubBatchClientMappingId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -288,16 +285,13 @@ BEGIN
     
     BEGIN TRY
         UPDATE dbo.FileOperation SET
-            OperationName = ISNULL(@OperationName, OperationName),
-            FileName = ISNULL(@FileName, FileName),
-            FilePath = ISNULL(@FilePath, FilePath),
-            FileSize = ISNULL(@FileSize, FileSize),
+            Type = ISNULL(@OperationName, Type),
+            DownloadFileName = ISNULL(@FileName, DownloadFileName),
+            UploadedFileName = ISNULL(@FilePath, UploadedFileName),
             FileOperationStatusId = ISNULL(@FileOperationStatusId, FileOperationStatusId),
-            ProcessedRecords = ISNULL(@ProcessedRecords, ProcessedRecords),
-            TotalRecords = ISNULL(@TotalRecords, TotalRecords),
-            ErrorMessage = @ErrorMessage,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            Comment = @ErrorMessage,
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @ModifiedBy
         WHERE FileOperationId = @FileOperationId;
         
         SELECT @@ROWCOUNT AS RowsAffected;

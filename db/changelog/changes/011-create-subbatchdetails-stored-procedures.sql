@@ -5,25 +5,29 @@
 
 -- Insert SubBatchDetails stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertSubBatchDetails
-    @BatchDetailsId INT,
     @SubBatchName NVARCHAR(100),
-    @SubBatchDescription NVARCHAR(500) = NULL,
+    @BatchDetailId INT,
+    @BatchStatusId INT,
+    @NoOfFD INT = NULL,
     @Amount DECIMAL(18,2) = NULL,
-    @Status NVARCHAR(50) = NULL,
-    @CreatedBy NVARCHAR(50)
+    @VPPAmount DECIMAL(18,2) = NULL,
+    @NCLTAmount DECIMAL(18,2) = NULL,
+    @BankType NVARCHAR(50) = NULL,
+    @ErrorDetails NVARCHAR(MAX) = NULL,
+    @Comments NVARCHAR(MAX) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
         INSERT INTO dbo.SubBatchDetails (
-            BatchDetailsId, SubBatchName, SubBatchDescription, Amount, Status, CreatedBy
+            SubBatchName, BatchDetailId, BatchStatusId, NoOfFD, Amount, VPPAmount, NCLTAmount, BankType, ErrorDetails, Comments
         )
         VALUES (
-            @BatchDetailsId, @SubBatchName, @SubBatchDescription, @Amount, @Status, @CreatedBy
+            @SubBatchName, @BatchDetailId, @BatchStatusId, @NoOfFD, @Amount, @VPPAmount, @NCLTAmount, @BankType, @ErrorDetails, @Comments
         );
         
-        SELECT SCOPE_IDENTITY() AS SubBatchDetailsId;
+        SELECT SCOPE_IDENTITY() AS SubBatchDetailId;
     END TRY
     BEGIN CATCH
         THROW;
@@ -63,26 +67,28 @@ END;
 
 -- Get SubBatchDetails by ID stored procedure
 CREATE OR ALTER PROCEDURE dbo.GetSubBatchDetails
-    @SubBatchDetailsId INT
+    @SubBatchDetailId INT
 AS
 BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        sbd.SubBatchDetailsId, sbd.BatchDetailsId, sbd.SubBatchName, sbd.SubBatchDescription, 
-        sbd.Amount, sbd.Status,
-        bd.DetailsName, bd.DetailsDescription,
-        b.BatchName, b.BatchDescription,
-        sbd.CreatedDate, sbd.CreatedBy, sbd.ModifiedDate, sbd.ModifiedBy
+        sbd.SubBatchDetailId, sbd.SubBatchName, sbd.BatchDetailId, sbd.BatchStatusId,
+        sbd.NoOfFD, sbd.Amount, sbd.VPPAmount, sbd.NCLTAmount, sbd.BankType,
+        sbd.ErrorDetails, sbd.Comments, sbd.CreatedDate,
+        bd.Name AS BatchDetailName, bd.Year, bd.Month,
+        b.BatchName,
+        bs.StatusName
     FROM dbo.SubBatchDetails sbd
-    INNER JOIN dbo.BatchDetails bd ON sbd.BatchDetailsId = bd.BatchDetailsId
+    INNER JOIN dbo.BatchDetails bd ON sbd.BatchDetailId = bd.BatchDetailId
     INNER JOIN dbo.Batch b ON bd.BatchId = b.BatchId
-    WHERE sbd.SubBatchDetailsId = @SubBatchDetailsId;
+    INNER JOIN dbo.BatchStatus bs ON sbd.BatchStatusId = bs.BatchStatusId
+    WHERE sbd.SubBatchDetailId = @SubBatchDetailId;
 END;
 
 -- Get SubBatchDetails by BatchDetails ID stored procedure
 CREATE OR ALTER PROCEDURE dbo.GetSubBatchDetailsByBatchDetailsId
-    @BatchDetailsId INT
+    @BatchDetailId INT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -169,13 +175,13 @@ END;
 
 -- Delete SubBatchDetails stored procedure
 CREATE OR ALTER PROCEDURE dbo.DeleteSubBatchDetails
-    @SubBatchDetailsId INT
+    @SubBatchDetailId INT
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
-        DELETE FROM dbo.SubBatchDetails WHERE SubBatchDetailsId = @SubBatchDetailsId;
+        DELETE FROM dbo.SubBatchDetails WHERE SubBatchDetailId = @SubBatchDetailId;
         SELECT @@ROWCOUNT AS RowsAffected;
     END TRY
     BEGIN CATCH

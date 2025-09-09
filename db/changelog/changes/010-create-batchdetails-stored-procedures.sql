@@ -6,23 +6,22 @@
 -- Insert BatchDetails stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertBatchDetails
     @BatchId INT,
-    @DetailsName NVARCHAR(100),
-    @DetailsDescription NVARCHAR(500) = NULL,
-    @Amount DECIMAL(18,2) = NULL,
-    @CreatedBy NVARCHAR(50)
+    @Year INT = NULL,
+    @Month INT = NULL,
+    @Name NVARCHAR(100)
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
         INSERT INTO dbo.BatchDetails (
-            BatchId, DetailsName, DetailsDescription, Amount, CreatedBy
+            BatchId, Year, Month, Name
         )
         VALUES (
-            @BatchId, @DetailsName, @DetailsDescription, @Amount, @CreatedBy
+            @BatchId, @Year, @Month, @Name
         );
         
-        SELECT SCOPE_IDENTITY() AS BatchDetailsId;
+        SELECT SCOPE_IDENTITY() AS BatchDetailId;
     END TRY
     BEGIN CATCH
         THROW;
@@ -31,12 +30,11 @@ END;
 
 -- Update BatchDetails stored procedure
 CREATE OR ALTER PROCEDURE dbo.UpdateBatchDetails
-    @BatchDetailsId INT,
+    @BatchDetailId INT,
     @BatchId INT,
-    @DetailsName NVARCHAR(100),
-    @DetailsDescription NVARCHAR(500) = NULL,
-    @Amount DECIMAL(18,2) = NULL,
-    @ModifiedBy NVARCHAR(50)
+    @Year INT = NULL,
+    @Month INT = NULL,
+    @Name NVARCHAR(100)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -44,12 +42,10 @@ BEGIN
     BEGIN TRY
         UPDATE dbo.BatchDetails SET
             BatchId = @BatchId,
-            DetailsName = @DetailsName,
-            DetailsDescription = @DetailsDescription,
-            Amount = @Amount,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
-        WHERE BatchDetailsId = @BatchDetailsId;
+            Year = @Year,
+            Month = @Month,
+            Name = @Name
+        WHERE BatchDetailId = @BatchDetailId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
     END TRY
@@ -60,18 +56,18 @@ END;
 
 -- Get BatchDetails by ID stored procedure
 CREATE OR ALTER PROCEDURE dbo.GetBatchDetails
-    @BatchDetailsId INT
+    @BatchDetailId INT
 AS
 BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        bd.BatchDetailsId, bd.BatchId, bd.DetailsName, bd.DetailsDescription, bd.Amount,
-        b.BatchName, b.BatchDescription,
-        bd.CreatedDate, bd.CreatedBy, bd.ModifiedDate, bd.ModifiedBy
+        bd.BatchDetailId, bd.BatchId, bd.Year, bd.Month, bd.Name, bd.IsActive,
+        b.BatchName,
+        bd.CreatedDate
     FROM dbo.BatchDetails bd
     INNER JOIN dbo.Batch b ON bd.BatchId = b.BatchId
-    WHERE bd.BatchDetailsId = @BatchDetailsId;
+    WHERE bd.BatchDetailId = @BatchDetailId;
 END;
 
 -- Get BatchDetails by Batch ID stored procedure
@@ -82,9 +78,9 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        bd.BatchDetailsId, bd.BatchId, bd.DetailsName, bd.DetailsDescription, bd.Amount,
-        b.BatchName, b.BatchDescription,
-        bd.CreatedDate, bd.CreatedBy, bd.ModifiedDate, bd.ModifiedBy
+        bd.BatchDetailId, bd.BatchId, bd.Year, bd.Month, bd.Name, bd.IsActive,
+        b.BatchName,
+        bd.CreatedDate
     FROM dbo.BatchDetails bd
     INNER JOIN dbo.Batch b ON bd.BatchId = b.BatchId
     WHERE bd.BatchId = @BatchId
@@ -149,13 +145,13 @@ END;
 
 -- Delete BatchDetails stored procedure
 CREATE OR ALTER PROCEDURE dbo.DeleteBatchDetails
-    @BatchDetailsId INT
+    @BatchDetailId INT
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
-        DELETE FROM dbo.BatchDetails WHERE BatchDetailsId = @BatchDetailsId;
+        DELETE FROM dbo.BatchDetails WHERE BatchDetailId = @BatchDetailId;
         SELECT @@ROWCOUNT AS RowsAffected;
     END TRY
     BEGIN CATCH

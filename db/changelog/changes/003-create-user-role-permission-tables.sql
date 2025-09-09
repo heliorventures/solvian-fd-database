@@ -7,40 +7,36 @@
 CREATE TABLE dbo.Permission (
     PermissionId INT IDENTITY(1,1) PRIMARY KEY,
     PermissionName NVARCHAR(100) NOT NULL UNIQUE,
-    PermissionDescription NVARCHAR(200) NULL,
     IsActive BIT NOT NULL DEFAULT 1,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL
+    UpdatedDate DATETIME NULL,
+    UpdatedBy NVARCHAR(50) NULL
 );
 
 -- Create Role table
 CREATE TABLE dbo.Role (
     RoleId INT IDENTITY(1,1) PRIMARY KEY,
     RoleName NVARCHAR(50) NOT NULL UNIQUE,
-    RoleDescription NVARCHAR(200) NULL,
     IsActive BIT NOT NULL DEFAULT 1,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL
+    UpdatedDate DATETIME NULL,
+    UpdatedBy NVARCHAR(50) NULL
 );
 
 -- Create User table
 CREATE TABLE dbo.[User] (
     UserId INT IDENTITY(1,1) PRIMARY KEY,
-    Username NVARCHAR(50) NOT NULL UNIQUE,
-    PasswordHash NVARCHAR(255) NOT NULL,
-    FirstName NVARCHAR(50) NOT NULL,
-    LastName NVARCHAR(50) NOT NULL,
-    Email NVARCHAR(100) NOT NULL UNIQUE,
+    UserName NVARCHAR(50) NOT NULL UNIQUE,
+    Password NVARCHAR(255) NOT NULL,
+    EmailId NVARCHAR(100) NOT NULL UNIQUE,
+    ContactNumber NVARCHAR(20) NULL,
     IsActive BIT NOT NULL DEFAULT 1,
-    LastLoginDate DATETIME2 NULL,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL
+    UpdatedDate DATETIME NULL,
+    UpdatedBy NVARCHAR(50) NULL
 );
 
 -- Create RolePermission junction table

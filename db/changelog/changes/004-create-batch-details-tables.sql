@@ -5,31 +5,32 @@
 
 -- Create BatchDetails table
 CREATE TABLE dbo.BatchDetails (
-    BatchDetailsId INT IDENTITY(1,1) PRIMARY KEY,
+    BatchDetailId INT IDENTITY(1,1) PRIMARY KEY,
     BatchId INT NOT NULL,
-    DetailsName NVARCHAR(100) NOT NULL,
-    DetailsDescription NVARCHAR(500) NULL,
-    Amount DECIMAL(18,2) NULL,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-    CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL,
+    Year INT NULL,
+    Month INT NULL,
+    Name NVARCHAR(100) NOT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+    IsActive BIT NOT NULL DEFAULT 1,
     CONSTRAINT FK_BatchDetails_Batch FOREIGN KEY (BatchId) REFERENCES dbo.Batch(BatchId)
 );
 
 -- Create SubBatchDetails table
 CREATE TABLE dbo.SubBatchDetails (
-    SubBatchDetailsId INT IDENTITY(1,1) PRIMARY KEY,
-    BatchDetailsId INT NOT NULL,
+    SubBatchDetailId INT IDENTITY(1,1) PRIMARY KEY,
     SubBatchName NVARCHAR(100) NOT NULL,
-    SubBatchDescription NVARCHAR(500) NULL,
+    BatchDetailId INT NOT NULL,
+    BatchStatusId INT NOT NULL,
+    NoOfFD INT NULL,
     Amount DECIMAL(18,2) NULL,
-    Status NVARCHAR(50) NULL,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-    CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL,
-    CONSTRAINT FK_SubBatchDetails_BatchDetails FOREIGN KEY (BatchDetailsId) REFERENCES dbo.BatchDetails(BatchDetailsId)
+    VPPAmount DECIMAL(18,2) NULL,
+    NCLTAmount DECIMAL(18,2) NULL,
+    BankType NVARCHAR(50) NULL,
+    ErrorDetails NVARCHAR(MAX) NULL,
+    Comments NVARCHAR(MAX) NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_SubBatchDetails_BatchDetails FOREIGN KEY (BatchDetailId) REFERENCES dbo.BatchDetails(BatchDetailId),
+    CONSTRAINT FK_SubBatchDetails_BatchStatus FOREIGN KEY (BatchStatusId) REFERENCES dbo.BatchStatus(BatchStatusId)
 );
 
 -- Create indexes for better performance

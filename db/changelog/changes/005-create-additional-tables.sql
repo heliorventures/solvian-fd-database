@@ -6,14 +6,12 @@
 -- Create Configuration table
 CREATE TABLE dbo.Configuration (
     ConfigurationId INT IDENTITY(1,1) PRIMARY KEY,
-    ConfigKey NVARCHAR(100) NOT NULL UNIQUE,
-    ConfigValue NVARCHAR(MAX) NULL,
-    Description NVARCHAR(500) NULL,
-    IsActive BIT NOT NULL DEFAULT 1,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    [Key] NVARCHAR(100) NOT NULL UNIQUE,
+    Value NVARCHAR(MAX) NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL
+    UpdatedDate DATETIME NULL,
+    UpdatedBy NVARCHAR(50) NULL
 );
 
 -- Create FileOperationStatus table first (referenced by FileOperation)
@@ -50,28 +48,32 @@ CREATE TABLE dbo.FileOperation (
 CREATE TABLE dbo.ClientPaymentStatus (
     ClientPaymentStatusId INT IDENTITY(1,1) PRIMARY KEY,
     StatusName NVARCHAR(50) NOT NULL UNIQUE,
-    Description NVARCHAR(200) NULL,
+    StatusDescription NVARCHAR(200) NULL,
     IsActive BIT NOT NULL DEFAULT 1,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    DisplayOrder INT NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
     CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL
+    UpdatedDate DATETIME NULL,
+    UpdatedBy NVARCHAR(50) NULL
 );
 
 -- Create SubBatchClientMapping table
 CREATE TABLE dbo.SubBatchClientMapping (
     SubBatchClientMappingId INT IDENTITY(1,1) PRIMARY KEY,
-    SubBatchDetailsId INT NOT NULL,
+    SubBatchDetailId INT NOT NULL,
     ClientId INT NOT NULL,
-    Status INT NULL,
-    Amount DECIMAL(18,2) NULL,
-    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
-    CreatedBy NVARCHAR(50) NOT NULL,
-    ModifiedDate DATETIME2 NULL,
-    ModifiedBy NVARCHAR(50) NULL,
-    CONSTRAINT FK_SubBatchClientMapping_SubBatchDetails FOREIGN KEY (SubBatchDetailsId) REFERENCES dbo.SubBatchDetails(SubBatchDetailsId),
+    VPPAmount DECIMAL(18,2) NOT NULL,
+    NCLTAmount DECIMAL(18,2) NOT NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    PaymentDate DATETIME NULL,
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+    UpdatedDate DATETIME NULL,
+    StatusId INT NULL,
+    UpdatedBy NVARCHAR(255) NULL,
+    Type NVARCHAR(50) NULL,
+    CONSTRAINT FK_SubBatchClientMapping_SubBatchDetails FOREIGN KEY (SubBatchDetailId) REFERENCES dbo.SubBatchDetails(SubBatchDetailId),
     CONSTRAINT FK_SubBatchClientMapping_Client FOREIGN KEY (ClientId) REFERENCES dbo.Client(ClientId),
-    CONSTRAINT FK_SubBatchClientMapping_Status FOREIGN KEY (Status) REFERENCES dbo.ClientPaymentStatus(ClientPaymentStatusId)
+    CONSTRAINT FK_SubBatchClientMapping_Status FOREIGN KEY (StatusId) REFERENCES dbo.ClientPaymentStatus(ClientPaymentStatusId)
 );
 
 -- Create Master tables

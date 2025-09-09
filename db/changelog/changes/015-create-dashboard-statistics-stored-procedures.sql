@@ -35,15 +35,15 @@ BEGIN
         
         -- Payment Statistics
         (SELECT COUNT(*) FROM dbo.SubBatchClientMapping) AS TotalClientMappings,
-        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE Status = 1) AS PendingPayments,
-        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE Status = 2) AS ApprovedPayments,
-        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE Status = 3) AS RejectedPayments,
-        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE Status = 4) AS ProcessedPayments,
+        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE StatusId = 1) AS PendingPayments,
+        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE StatusId = 2) AS ApprovedPayments,
+        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE StatusId = 3) AS RejectedPayments,
+        (SELECT COUNT(*) FROM dbo.SubBatchClientMapping WHERE StatusId = 4) AS ProcessedPayments,
         
         -- Financial Statistics
-        (SELECT ISNULL(SUM(Amount), 0) FROM dbo.SubBatchClientMapping WHERE Status = 4) AS TotalProcessedAmount,
-        (SELECT ISNULL(SUM(Amount), 0) FROM dbo.SubBatchClientMapping WHERE Status = 2) AS TotalApprovedAmount,
-        (SELECT ISNULL(SUM(Amount), 0) FROM dbo.SubBatchClientMapping WHERE Status = 1) AS TotalPendingAmount;
+        (SELECT ISNULL(SUM(VPPAmount + NCLTAmount), 0) FROM dbo.SubBatchClientMapping WHERE StatusId = 4) AS TotalProcessedAmount,
+        (SELECT ISNULL(SUM(VPPAmount + NCLTAmount), 0) FROM dbo.SubBatchClientMapping WHERE StatusId = 2) AS TotalApprovedAmount,
+        (SELECT ISNULL(SUM(VPPAmount + NCLTAmount), 0) FROM dbo.SubBatchClientMapping WHERE StatusId = 1) AS TotalPendingAmount;
 END;
 
 -- Get Client Payment Status for Review stored procedure
@@ -52,7 +52,7 @@ CREATE OR ALTER PROCEDURE dbo.GetClientPaymentStatusForReview
     @PageSize INT = 10,
     @SortColumn NVARCHAR(50) = 'ClientName',
     @SortDirection NVARCHAR(4) = 'ASC',
-    @Status INT = NULL,
+    @StatusId INT = NULL,
     @SearchTerm NVARCHAR(100) = NULL
 AS
 BEGIN
@@ -63,29 +63,31 @@ BEGIN
     WITH FilteredPayments AS (
         SELECT 
             sbcm.SubBatchClientMappingId,
-            sbcm.SubBatchDetailsId,
+            sbcm.SubBatchDetailId,
             sbcm.ClientId,
-            sbcm.Status,
-            sbcm.Amount,
-            c.ClientCode,
+            sbcm.StatusId,
+            sbcm.VPPAmount,
+            sbcm.NCLTAmount,
             c.ClientName,
+            c.CompanyName,
+            c.FDNumber,
+            c.BankName,
+            c.AccountNumber,
+            c.IFSCCode,
             c.Email,
-            c.Phone,
-            sbd.SubBatchName,
-            sbd.SubBatchDescription,
-            bd.DetailsName,
-            b.BatchName,
+            c.ContactNumber,
             cps.StatusName AS PaymentStatusName,
             sbcm.CreatedDate,
-            sbcm.CreatedBy,
-            sbcm.ModifiedDate,
-            sbcm.ModifiedBy,
+            sbcm.UpdatedBy,
+            sbcm.UpdatedDate,
             ROW_NUMBER() OVER (
                 ORDER BY 
                     CASE WHEN @SortColumn = 'ClientName' AND @SortDirection = 'ASC' THEN c.ClientName END ASC,
                     CASE WHEN @SortColumn = 'ClientName' AND @SortDirection = 'DESC' THEN c.ClientName END DESC,
-                    CASE WHEN @SortColumn = 'Amount' AND @SortDirection = 'ASC' THEN sbcm.Amount END ASC,
-                    CASE WHEN @SortColumn = 'Amount' AND @SortDirection = 'DESC' THEN sbcm.Amount END DESC,
+                    CASE WHEN @SortColumn = 'VPPAmount' AND @SortDirection = 'ASC' THEN sbcm.VPPAmount END ASC,
+                    CASE WHEN @SortColumn = 'VPPAmount' AND @SortDirection = 'DESC' THEN sbcm.VPPAmount END DESC,
+                    CASE WHEN @SortColumn = 'NCLTAmount' AND @SortDirection = 'ASC' THEN sbcm.NCLTAmount END ASC,
+                    CASE WHEN @SortColumn = 'NCLTAmount' AND @SortDirection = 'DESC' THEN sbcm.NCLTAmount END DESC,
                     CASE WHEN @SortColumn = 'Status' AND @SortDirection = 'ASC' THEN cps.StatusName END ASC,
                     CASE WHEN @SortColumn = 'Status' AND @SortDirection = 'DESC' THEN cps.StatusName END DESC,
                     CASE WHEN @SortColumn = 'CreatedDate' AND @SortDirection = 'ASC' THEN sbcm.CreatedDate END ASC,
@@ -93,36 +95,34 @@ BEGIN
             ) AS RowNum
         FROM dbo.SubBatchClientMapping sbcm
         INNER JOIN dbo.Client c ON sbcm.ClientId = c.ClientId
-        INNER JOIN dbo.SubBatchDetails sbd ON sbcm.SubBatchDetailsId = sbd.SubBatchDetailsId
-        INNER JOIN dbo.BatchDetails bd ON sbd.BatchDetailsId = bd.BatchDetailsId
-        INNER JOIN dbo.Batch b ON bd.BatchId = b.BatchId
-        LEFT JOIN dbo.ClientPaymentStatus cps ON sbcm.Status = cps.ClientPaymentStatusId
-        WHERE (@Status IS NULL OR sbcm.Status = @Status)
+        LEFT JOIN dbo.ClientPaymentStatus cps ON sbcm.StatusId = cps.ClientPaymentStatusId
+        WHERE (@StatusId IS NULL OR sbcm.StatusId = @StatusId)
         AND (@SearchTerm IS NULL OR 
              c.ClientName LIKE '%' + @SearchTerm + '%' OR 
-             c.ClientCode LIKE '%' + @SearchTerm + '%' OR
+             c.CompanyName LIKE '%' + @SearchTerm + '%' OR
+             c.FDNumber LIKE '%' + @SearchTerm + '%' OR
              c.Email LIKE '%' + @SearchTerm + '%' OR
-             b.BatchName LIKE '%' + @SearchTerm + '%')
+             c.BankName LIKE '%' + @SearchTerm + '%')
     )
     SELECT 
         SubBatchClientMappingId,
-        SubBatchDetailsId,
+        SubBatchDetailId,
         ClientId,
-        Status,
-        Amount,
-        ClientCode,
+        StatusId,
+        VPPAmount,
+        NCLTAmount,
         ClientName,
+        CompanyName,
+        FDNumber,
+        BankName,
+        AccountNumber,
+        IFSCCode,
         Email,
-        Phone,
-        SubBatchName,
-        SubBatchDescription,
-        DetailsName,
-        BatchName,
+        ContactNumber,
         PaymentStatusName,
         CreatedDate,
-        CreatedBy,
-        ModifiedDate,
-        ModifiedBy
+        UpdatedBy,
+        UpdatedDate
     FROM FilteredPayments
     WHERE RowNum > @Offset AND RowNum <= @Offset + @PageSize;
     
@@ -130,15 +130,13 @@ BEGIN
     SELECT COUNT(*) AS TotalRecords
     FROM dbo.SubBatchClientMapping sbcm
     INNER JOIN dbo.Client c ON sbcm.ClientId = c.ClientId
-    INNER JOIN dbo.SubBatchDetails sbd ON sbcm.SubBatchDetailsId = sbd.SubBatchDetailsId
-    INNER JOIN dbo.BatchDetails bd ON sbd.BatchDetailsId = bd.BatchDetailsId
-    INNER JOIN dbo.Batch b ON bd.BatchId = b.BatchId
-    WHERE (@Status IS NULL OR sbcm.Status = @Status)
+    WHERE (@StatusId IS NULL OR sbcm.StatusId = @StatusId)
     AND (@SearchTerm IS NULL OR 
          c.ClientName LIKE '%' + @SearchTerm + '%' OR 
-         c.ClientCode LIKE '%' + @SearchTerm + '%' OR
+         c.CompanyName LIKE '%' + @SearchTerm + '%' OR
+         c.FDNumber LIKE '%' + @SearchTerm + '%' OR
          c.Email LIKE '%' + @SearchTerm + '%' OR
-         b.BatchName LIKE '%' + @SearchTerm + '%');
+         c.BankName LIKE '%' + @SearchTerm + '%');
 END;
 
 -- Get all Client Payment Statuses stored procedure
@@ -184,34 +182,48 @@ AS
 BEGIN
     SET NOCOUNT ON;
     
-    SELECT 
-        sbcm.SubBatchClientMappingId,
-        sbcm.SubBatchDetailsId,
-        sbcm.ClientId,
-        sbcm.Status,
-        sbcm.Amount,
-        c.ClientCode,
-        c.ClientName,
-        c.Email,
-        c.Phone,
-        sbd.SubBatchName,
-        sbd.SubBatchDescription,
-        bd.DetailsName,
-        b.BatchName,
-        cps.StatusName AS PaymentStatusName,
-        sbcm.CreatedDate,
-        sbcm.CreatedBy,
-        sbcm.ModifiedDate,
-        sbcm.ModifiedBy
-    FROM dbo.SubBatchClientMapping sbcm
-    INNER JOIN dbo.Client c ON sbcm.ClientId = c.ClientId
-    INNER JOIN dbo.SubBatchDetails sbd ON sbcm.SubBatchDetailsId = sbd.SubBatchDetailsId
-    INNER JOIN dbo.BatchDetails bd ON sbd.BatchDetailsId = bd.BatchDetailsId
-    INNER JOIN dbo.Batch b ON bd.BatchId = b.BatchId
-    LEFT JOIN dbo.ClientPaymentStatus cps ON sbcm.Status = cps.ClientPaymentStatusId
-    WHERE sbcm.SubBatchDetailsId IN (
-        SELECT SubBatchDetailsId 
-        FROM dbo.SubBatchDetails 
-        WHERE SubBatchDetailsId = @FileOperationId -- Assuming relationship
-    );
+    BEGIN TRY
+        -- Validate input parameter
+        IF @FileOperationId IS NULL OR @FileOperationId <= 0
+        BEGIN
+            RAISERROR('Validation failed: Invalid FileOperationId provided. Must be a positive integer.', 16, 1);
+            RETURN;
+        END
+
+        -- Check if FileOperationId exists
+        IF NOT EXISTS (SELECT 1 FROM [dbo].[FileOperation] WHERE FileOperationId = @FileOperationId)
+        BEGIN
+            RAISERROR('Record not found: FileOperationId %d does not exist.', 16, 1, @FileOperationId);
+            RETURN;
+        END
+
+        -- Get client payment status data for review
+        SELECT 
+            sbcm.SubBatchClientMappingId,
+            ISNULL(c.CompanyName, '') + ISNULL(c.FDNumber, '') AS Title,
+            c.ClientName,
+            c.BankName,
+            c.AccountNumber,
+            c.IFSCCode,
+            CASE 
+                WHEN fo.Type = 'VPP' THEN sbcm.VPPAmount 
+                ELSE sbcm.NCLTAmount 
+            END AS Amount,
+            ISNULL(cps.StatusName, 'Pending') AS [Status]
+        FROM [dbo].[FileOperation] fo
+        INNER JOIN [dbo].[SubBatchClientMapping] sbcm ON fo.SubBatchDetailId = sbcm.SubBatchDetailId
+        INNER JOIN [dbo].[Client] c ON sbcm.ClientId = c.ClientId
+        LEFT JOIN [dbo].[ClientPaymentStatus] cps ON sbcm.StatusId = cps.ClientPaymentStatusId
+        WHERE fo.FileOperationId = @FileOperationId
+            AND ((fo.Type = 'VPP' AND sbcm.VPPAmount > 0) OR (fo.Type = 'NCLT' AND sbcm.NCLTAmount > 0))
+        ORDER BY c.ClientName;
+
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        DECLARE @ErrorSeverity INT = ERROR_SEVERITY();
+        DECLARE @ErrorState INT = ERROR_STATE();
+
+        RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+    END CATCH
 END;

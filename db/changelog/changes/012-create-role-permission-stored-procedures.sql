@@ -6,7 +6,6 @@
 -- Insert Role stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertRole
     @RoleName NVARCHAR(50),
-    @RoleDescription NVARCHAR(200) = NULL,
     @CreatedBy NVARCHAR(50)
 AS
 BEGIN
@@ -14,10 +13,10 @@ BEGIN
     
     BEGIN TRY
         INSERT INTO dbo.Role (
-            RoleName, RoleDescription, CreatedBy
+            RoleName, CreatedBy
         )
         VALUES (
-            @RoleName, @RoleDescription, @CreatedBy
+            @RoleName, @CreatedBy
         );
         
         SELECT SCOPE_IDENTITY() AS RoleId;
@@ -31,8 +30,7 @@ END;
 CREATE OR ALTER PROCEDURE dbo.UpdateRole
     @RoleId INT,
     @RoleName NVARCHAR(50),
-    @RoleDescription NVARCHAR(200) = NULL,
-    @ModifiedBy NVARCHAR(50)
+    @UpdatedBy NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -40,9 +38,8 @@ BEGIN
     BEGIN TRY
         UPDATE dbo.Role SET
             RoleName = @RoleName,
-            RoleDescription = @RoleDescription,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @UpdatedBy
         WHERE RoleId = @RoleId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -60,8 +57,8 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        RoleId, RoleName, RoleDescription, IsActive,
-        CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        RoleId, RoleName, IsActive,
+        CreatedDate, CreatedBy, UpdatedDate, UpdatedBy
     FROM dbo.Role
     WHERE RoleId = @RoleId AND IsActive = 1;
 END;
@@ -73,8 +70,8 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        RoleId, RoleName, RoleDescription, IsActive,
-        CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        RoleId, RoleName, IsActive,
+        CreatedDate, CreatedBy, UpdatedDate, UpdatedBy
     FROM dbo.Role
     WHERE IsActive = 1
     ORDER BY RoleName;
@@ -83,7 +80,7 @@ END;
 -- Delete Role stored procedure (soft delete)
 CREATE OR ALTER PROCEDURE dbo.DeleteRole
     @RoleId INT,
-    @ModifiedBy NVARCHAR(50)
+    @UpdatedBy NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -91,8 +88,8 @@ BEGIN
     BEGIN TRY
         UPDATE dbo.Role SET
             IsActive = 0,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @UpdatedBy
         WHERE RoleId = @RoleId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -105,7 +102,6 @@ END;
 -- Insert Permission stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertPermission
     @PermissionName NVARCHAR(100),
-    @PermissionDescription NVARCHAR(200) = NULL,
     @CreatedBy NVARCHAR(50)
 AS
 BEGIN
@@ -113,10 +109,10 @@ BEGIN
     
     BEGIN TRY
         INSERT INTO dbo.Permission (
-            PermissionName, PermissionDescription, CreatedBy
+            PermissionName, CreatedBy
         )
         VALUES (
-            @PermissionName, @PermissionDescription, @CreatedBy
+            @PermissionName, @CreatedBy
         );
         
         SELECT SCOPE_IDENTITY() AS PermissionId;
@@ -130,8 +126,7 @@ END;
 CREATE OR ALTER PROCEDURE dbo.UpdatePermission
     @PermissionId INT,
     @PermissionName NVARCHAR(100),
-    @PermissionDescription NVARCHAR(200) = NULL,
-    @ModifiedBy NVARCHAR(50)
+    @UpdatedBy NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -139,9 +134,8 @@ BEGIN
     BEGIN TRY
         UPDATE dbo.Permission SET
             PermissionName = @PermissionName,
-            PermissionDescription = @PermissionDescription,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @UpdatedBy
         WHERE PermissionId = @PermissionId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -159,8 +153,8 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        PermissionId, PermissionName, PermissionDescription, IsActive,
-        CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        PermissionId, PermissionName, IsActive,
+        CreatedDate, CreatedBy, UpdatedDate, UpdatedBy
     FROM dbo.Permission
     WHERE PermissionId = @PermissionId AND IsActive = 1;
 END;
@@ -172,8 +166,8 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        PermissionId, PermissionName, PermissionDescription, IsActive,
-        CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        PermissionId, PermissionName, IsActive,
+        CreatedDate, CreatedBy, UpdatedDate, UpdatedBy
     FROM dbo.Permission
     WHERE IsActive = 1
     ORDER BY PermissionName;
@@ -182,7 +176,7 @@ END;
 -- Delete Permission stored procedure (soft delete)
 CREATE OR ALTER PROCEDURE dbo.DeletePermission
     @PermissionId INT,
-    @ModifiedBy NVARCHAR(50)
+    @UpdatedBy NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -190,8 +184,8 @@ BEGIN
     BEGIN TRY
         UPDATE dbo.Permission SET
             IsActive = 0,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @UpdatedBy
         WHERE PermissionId = @PermissionId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -212,10 +206,10 @@ BEGIN
     
     BEGIN TRY
         INSERT INTO dbo.RolePermission (
-            RoleId, PermissionId, CreatedBy
+            RoleId, PermissionId, IsActive, UpdatedBy
         )
         VALUES (
-            @RoleId, @PermissionId, @CreatedBy
+            @RoleId, @PermissionId, 1, @CreatedBy
         );
         
         SELECT SCOPE_IDENTITY() AS RolePermissionId;
@@ -271,10 +265,10 @@ BEGIN
     
     BEGIN TRY
         INSERT INTO dbo.UserRole (
-            UserId, RoleId, CreatedBy
+            UserId, RoleId, IsActive, UpdatedBy
         )
         VALUES (
-            @UserId, @RoleId, @CreatedBy
+            @UserId, @RoleId, 1, @CreatedBy
         );
         
         SELECT SCOPE_IDENTITY() AS UserRoleId;
@@ -327,10 +321,10 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        r.RoleId, r.RoleName, r.RoleDescription,
-        ur.CreatedDate AS AssignedDate, ur.CreatedBy AS AssignedBy
+        r.RoleId, r.RoleName,
+        ur.UpdatedDate AS AssignedDate, ur.UpdatedBy AS AssignedBy
     FROM dbo.UserRole ur
     INNER JOIN dbo.Role r ON ur.RoleId = r.RoleId
-    WHERE ur.UserId = @UserId AND r.IsActive = 1
+    WHERE ur.UserId = @UserId AND r.IsActive = 1 AND ur.IsActive = 1
     ORDER BY r.RoleName;
 END;

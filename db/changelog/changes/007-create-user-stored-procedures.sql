@@ -5,11 +5,10 @@
 
 -- Insert User stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertUser
-    @Username NVARCHAR(50),
-    @PasswordHash NVARCHAR(255),
-    @FirstName NVARCHAR(50),
-    @LastName NVARCHAR(50),
-    @Email NVARCHAR(100),
+    @UserName NVARCHAR(50),
+    @Password NVARCHAR(255),
+    @EmailId NVARCHAR(100),
+    @ContactNumber NVARCHAR(20) = NULL,
     @CreatedBy NVARCHAR(50)
 AS
 BEGIN
@@ -17,10 +16,10 @@ BEGIN
     
     BEGIN TRY
         INSERT INTO dbo.[User] (
-            Username, PasswordHash, FirstName, LastName, Email, CreatedBy
+            UserName, Password, EmailId, ContactNumber, CreatedBy
         )
         VALUES (
-            @Username, @PasswordHash, @FirstName, @LastName, @Email, @CreatedBy
+            @UserName, @Password, @EmailId, @ContactNumber, @CreatedBy
         );
         
         SELECT SCOPE_IDENTITY() AS UserId;
@@ -33,25 +32,23 @@ END;
 -- Update User stored procedure
 CREATE OR ALTER PROCEDURE dbo.UpdateUser
     @UserId INT,
-    @Username NVARCHAR(50),
-    @PasswordHash NVARCHAR(255) = NULL,
-    @FirstName NVARCHAR(50),
-    @LastName NVARCHAR(50),
-    @Email NVARCHAR(100),
-    @ModifiedBy NVARCHAR(50)
+    @UserName NVARCHAR(50),
+    @Password NVARCHAR(255) = NULL,
+    @EmailId NVARCHAR(100),
+    @ContactNumber NVARCHAR(20) = NULL,
+    @UpdatedBy NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
         UPDATE dbo.[User] SET
-            Username = @Username,
-            PasswordHash = ISNULL(@PasswordHash, PasswordHash),
-            FirstName = @FirstName,
-            LastName = @LastName,
-            Email = @Email,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
+            UserName = @UserName,
+            Password = ISNULL(@Password, Password),
+            EmailId = @EmailId,
+            ContactNumber = @ContactNumber,
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @UpdatedBy
         WHERE UserId = @UserId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
@@ -69,24 +66,24 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        UserId, Username, FirstName, LastName, Email, IsActive, 
-        LastLoginDate, CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        UserId, UserName, EmailId, ContactNumber, IsActive, 
+        CreatedDate, CreatedBy, UpdatedDate, UpdatedBy
     FROM dbo.[User]
     WHERE UserId = @UserId AND IsActive = 1;
 END;
 
 -- Get User by Username stored procedure
 CREATE OR ALTER PROCEDURE dbo.GetUserByUsername
-    @Username NVARCHAR(50)
+    @UserName NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        UserId, Username, PasswordHash, FirstName, LastName, Email, IsActive, 
-        LastLoginDate, CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        UserId, UserName, Password, EmailId, ContactNumber, IsActive, 
+        CreatedDate, CreatedBy, UpdatedDate, UpdatedBy
     FROM dbo.[User]
-    WHERE Username = @Username AND IsActive = 1;
+    WHERE UserName = @UserName AND IsActive = 1;
 END;
 
 -- Get all Users stored procedure
@@ -96,17 +93,17 @@ BEGIN
     SET NOCOUNT ON;
     
     SELECT 
-        UserId, Username, FirstName, LastName, Email, IsActive, 
-        LastLoginDate, CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
+        UserId, UserName, EmailId, ContactNumber, IsActive, 
+        CreatedDate, CreatedBy, UpdatedDate, UpdatedBy
     FROM dbo.[User]
     WHERE IsActive = 1
-    ORDER BY FirstName, LastName;
+    ORDER BY UserName;
 END;
 
 -- Delete User stored procedure (soft delete)
 CREATE OR ALTER PROCEDURE dbo.DeleteUser
     @UserId INT,
-    @ModifiedBy NVARCHAR(50)
+    @UpdatedBy NVARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -114,27 +111,8 @@ BEGIN
     BEGIN TRY
         UPDATE dbo.[User] SET
             IsActive = 0,
-            ModifiedDate = GETUTCDATE(),
-            ModifiedBy = @ModifiedBy
-        WHERE UserId = @UserId;
-        
-        SELECT @@ROWCOUNT AS RowsAffected;
-    END TRY
-    BEGIN CATCH
-        THROW;
-    END CATCH
-END;
-
--- Update Last Login Date stored procedure
-CREATE OR ALTER PROCEDURE dbo.UpdateUserLastLogin
-    @UserId INT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    BEGIN TRY
-        UPDATE dbo.[User] SET
-            LastLoginDate = GETUTCDATE()
+            UpdatedDate = GETDATE(),
+            UpdatedBy = @UpdatedBy
         WHERE UserId = @UserId;
         
         SELECT @@ROWCOUNT AS RowsAffected;
