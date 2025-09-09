@@ -2,7 +2,6 @@
 
 --changeset account:017-create-client-adocpaid-stored-procedures
 --comment Create ClientAdocPaid stored procedures for insert and get operations
-
 -- Insert ClientAdocPaid stored procedure
 CREATE OR ALTER PROCEDURE dbo.InsertClientAdocPaid
     @ClientId INT,
@@ -49,10 +48,8 @@ BEGIN
         cap.Comment,
         cap.CreatedDate,
         cap.CreatedBy,
-        c.ClientCode,
         c.ClientName,
-        c.Email,
-        c.Phone
+        c.Email
     FROM dbo.ClientAdocPaid cap
     INNER JOIN dbo.Client c ON cap.ClientId = c.ClientId
     WHERE cap.ClientId = @ClientId
@@ -73,10 +70,8 @@ BEGIN
         cap.Comment,
         cap.CreatedDate,
         cap.CreatedBy,
-        c.ClientCode,
         c.ClientName,
-        c.Email,
-        c.Phone
+        c.Email
     FROM dbo.ClientAdocPaid cap
     INNER JOIN dbo.Client c ON cap.ClientId = c.ClientId
     WHERE cap.ClientAdocPaidId = @ClientAdocPaidId;
@@ -104,10 +99,8 @@ BEGIN
             cap.Comment,
             cap.CreatedDate,
             cap.CreatedBy,
-            c.ClientCode,
             c.ClientName,
             c.Email,
-            c.Phone,
             ROW_NUMBER() OVER (
                 ORDER BY 
                     CASE WHEN @SortColumn = 'CreatedDate' AND @SortDirection = 'ASC' THEN cap.CreatedDate END ASC,
@@ -115,16 +108,13 @@ BEGIN
                     CASE WHEN @SortColumn = 'ClientName' AND @SortDirection = 'ASC' THEN c.ClientName END ASC,
                     CASE WHEN @SortColumn = 'ClientName' AND @SortDirection = 'DESC' THEN c.ClientName END DESC,
                     CASE WHEN @SortColumn = 'AdocPaid' AND @SortDirection = 'ASC' THEN cap.AdocPaid END ASC,
-                    CASE WHEN @SortColumn = 'AdocPaid' AND @SortDirection = 'DESC' THEN cap.AdocPaid END DESC,
-                    CASE WHEN @SortColumn = 'ClientCode' AND @SortDirection = 'ASC' THEN c.ClientCode END ASC,
-                    CASE WHEN @SortColumn = 'ClientCode' AND @SortDirection = 'DESC' THEN c.ClientCode END DESC
+                    CASE WHEN @SortColumn = 'AdocPaid' AND @SortDirection = 'DESC' THEN cap.AdocPaid END DESC
             ) AS RowNum
         FROM dbo.ClientAdocPaid cap
         INNER JOIN dbo.Client c ON cap.ClientId = c.ClientId
         WHERE (@ClientId IS NULL OR cap.ClientId = @ClientId)
         AND (@SearchTerm IS NULL OR 
              c.ClientName LIKE '%' + @SearchTerm + '%' OR 
-             c.ClientCode LIKE '%' + @SearchTerm + '%' OR
              c.Email LIKE '%' + @SearchTerm + '%' OR
              cap.Comment LIKE '%' + @SearchTerm + '%')
     )
@@ -135,10 +125,8 @@ BEGIN
         Comment,
         CreatedDate,
         CreatedBy,
-        ClientCode,
         ClientName,
-        Email,
-        Phone
+        Email
     FROM FilteredClientAdocPaid
     WHERE RowNum > @Offset AND RowNum <= @Offset + @PageSize;
     
@@ -149,8 +137,6 @@ BEGIN
     WHERE (@ClientId IS NULL OR cap.ClientId = @ClientId)
     AND (@SearchTerm IS NULL OR 
          c.ClientName LIKE '%' + @SearchTerm + '%' OR 
-         c.ClientCode LIKE '%' + @SearchTerm + '%' OR
-         c.Email LIKE '%' + @SearchTerm + '%' OR
          cap.Comment LIKE '%' + @SearchTerm + '%');
 END;
 
@@ -163,10 +149,8 @@ BEGIN
     
     SELECT 
         c.ClientId,
-        c.ClientCode,
         c.ClientName,
         c.Email,
-        c.Phone,
         COUNT(cap.ClientAdocPaidId) AS TotalAdocPaidRecords,
         ISNULL(SUM(cap.AdocPaid), 0) AS TotalAdocPaidAmount,
         ISNULL(AVG(cap.AdocPaid), 0) AS AverageAdocPaidAmount,
@@ -177,6 +161,6 @@ BEGIN
     LEFT JOIN dbo.ClientAdocPaid cap ON c.ClientId = cap.ClientId
     WHERE (@ClientId IS NULL OR c.ClientId = @ClientId)
     AND c.IsActive = 1
-    GROUP BY c.ClientId, c.ClientCode, c.ClientName, c.Email, c.Phone
+    GROUP BY c.ClientId, c.ClientName, c.Email
     ORDER BY c.ClientName;
 END;
