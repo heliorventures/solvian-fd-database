@@ -63,3 +63,11 @@
 --changeset account:015-create-dashboard-statistics-stored-procedures
 --comment Create Dashboard Statistics and reporting stored procedures
 --include db/changelog/changes/015-create-dashboard-statistics-stored-procedures.sql
+
+--changeset account:016-create-client-adocpaid-table
+--comment Create ClientAdocPaid table to store AdocPaid amounts specific to clients
+--include db/changelog/changes/016-create-client-adocpaid-table.sql
+
+--changeset account:017-create-client-adocpaid-stored-procedures
+--comment Create ClientAdocPaid stored procedures for insert and get operations
+--include db/changelog/changes/017-create-client-adocpaid-stored-procedures.sql
