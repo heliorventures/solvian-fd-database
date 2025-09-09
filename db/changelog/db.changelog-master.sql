@@ -71,3 +71,15 @@
 --changeset account:017-create-client-adocpaid-stored-procedures
 --comment Create ClientAdocPaid stored procedures for insert and get operations
 --include db/changelog/changes/017-create-client-adocpaid-stored-procedures.sql
+
+--changeset account:018-create-auditlog-table
+--comment Create AuditLog table to track changes across all tables using JSON format
+--include db/changelog/changes/018-create-auditlog-table.sql
+
+--changeset account:019-create-auditlog-stored-procedures
+--comment Create AuditLog stored procedures for logging and retrieving audit information
+--include db/changelog/changes/019-create-auditlog-stored-procedures.sql
+
+--changeset account:020-create-client-audit-triggers
+--comment Create triggers for Client table to automatically log changes to AuditLog
+--include db/changelog/changes/020-create-client-audit-triggers.sql
