@@ -1,6 +1,6 @@
-# Kabinator Database - Liquibase Project (SQL Format)
+# Account Database - Liquibase Project (SQL Format)
 
-This project contains Liquibase changelogs in SQL format for managing the Kabinator database schema and stored procedures.
+This project contains Liquibase changelogs in SQL format for managing the Account database schema and stored procedures.
 
 ## Database Configuration
 
@@ -13,7 +13,7 @@ This project contains Liquibase changelogs in SQL format for managing the Kabina
 ## Project Structure
 
 ```
-kabinator-database/
+account-database/
 ├── liquibase.properties          # Main Liquibase configuration
 ├── db/
 │   └── changelog/
@@ -23,17 +23,11 @@ kabinator-database/
 │           ├── 002-create-client-table.sql   # Client table
 │           ├── 003-create-user-role-permission-tables.sql  # User management tables
 │           ├── 004-create-batch-details-tables.sql         # BatchDetails and SubBatchDetails
-│           ├── 005-create-client-stored-procedures.sql     # Client stored procedures
-│           ├── 006-create-user-stored-procedures.sql       # User stored procedures
-│           ├── 007-create-role-stored-procedures.sql       # Role stored procedures
-│           ├── 008-create-permission-stored-procedures.sql # Permission stored procedures
-│           ├── 009-create-rolepermission-stored-procedures.sql # RolePermission stored procedures
-│           ├── 010-create-userrole-stored-procedures.sql   # UserRole stored procedures
-│           ├── 011-create-batch-stored-procedures.sql      # Batch stored procedures
-│           ├── 012-create-batchdetails-stored-procedures.sql # BatchDetails stored procedures
-│           ├── 013-create-subbatchdetails-stored-procedures.sql # SubBatchDetails stored procedures
-│           ├── 014-create-batchstatus-stored-procedures.sql # BatchStatus stored procedures
-│           └── 015-insert-initial-data.sql                 # Initial data
+│           ├── 005-create-additional-tables.sql            # Configuration, FileOperation, etc.
+│           ├── 006-create-client-stored-procedures.sql     # Client stored procedures
+│           ├── 007-create-user-stored-procedures.sql       # User stored procedures
+│           ├── 008-create-batch-stored-procedures.sql      # Batch stored procedures
+│           └── 009-create-initial-data.sql                 # Initial data
 └── lib/                          # Database drivers (create this directory)
 ```
 
@@ -108,82 +102,86 @@ This project uses Liquibase SQL format instead of XML, which provides:
 
 ## Database Schema
 
-### Tables
+### Core Tables
 
-1. **Batch** - Manages batch information
-2. **BatchStatus** - Defines batch status types
-3. **Client** - Main client/FD information
-4. **User** - User management
-5. **Role** - User roles
-6. **Permission** - System permissions
+1. **Batch** - Manages batch information and processing
+2. **BatchStatus** - Defines batch status types (Pending, Processing, Completed, Failed, Cancelled)
+3. **Client** - Main client information with contact details and financial data
+4. **User** - User management and authentication
+5. **Role** - User roles (Administrator, Manager, Operator, ReadOnly)
+6. **Permission** - System permissions for access control
 7. **RolePermission** - Role-permission mapping
 8. **UserRole** - User-role mapping
+
+### Operational Tables
+
 9. **BatchDetails** - Detailed batch information
-10. **SubBatchDetails** - Sub-batch details with status
+10. **SubBatchDetails** - Sub-batch details with status tracking
+11. **SubBatchClientMapping** - Mapping between sub-batches and clients
+12. **ClientPaymentStatus** - Payment status definitions
+13. **FileOperation** - File processing operations
+14. **FileOperationStatus** - File operation status definitions
+15. **Configuration** - System configuration settings
+
+### Master Data Tables
+
+16. **Master$** - Master data table for imported data
+17. **MasterData_02082025** - Specific master data table
 
 ### Stored Procedures (Organized by Entity)
 
 The project includes comprehensive stored procedures organized in separate files:
 
-#### Client Procedures (`005-create-client-stored-procedures.sql`)
+#### Client Procedures (`006-create-client-stored-procedures.sql`)
 - `InsertClient` - Create new client records
 - `UpdateClient` - Update existing client information
 - `DeleteClient` - Soft delete client records
 - `GetClientByClientId` - Retrieve client by ID
-- `GetClientByPagination` - Paginated client listing with sorting
+- `GetClientByPagination` - Paginated client listing with sorting and search
 
-#### User Procedures (`006-create-user-stored-procedures.sql`)
+#### User Procedures (`007-create-user-stored-procedures.sql`)
 - `InsertUser` - Create new user accounts
 - `UpdateUser` - Update user information
 - `DeleteUser` - Soft delete user accounts
 - `GetUserById` - Retrieve user by ID
+- `GetUserByUsername` - Retrieve user by username
 - `GetUsers` - List all active users
+- `UpdateUserLastLogin` - Update user's last login date
 
-#### Role Procedures (`007-create-role-stored-procedures.sql`)
-- `InsertRole` - Create new roles
-- `UpdateRole` - Update role information
-- `DeleteRole` - Soft delete roles
-- `GetRoleById` - Retrieve role by ID
-
-#### Permission Procedures (`008-create-permission-stored-procedures.sql`)
-- `InsertPermission` - Create new permissions
-- `UpdatePermission` - Update permission information
-- `DeletePermission` - Soft delete permissions
-- `GetPermissionById` - Retrieve permission by ID
-
-#### RolePermission Procedures (`009-create-rolepermission-stored-procedures.sql`)
-- `InsertRolePermission` - Assign permissions to roles
-- `DeleteRolePermission` - Remove specific role-permission mapping
-- `DeleteRolePermissionByRole` - Remove all permissions for a role
-
-#### UserRole Procedures (`010-create-userrole-stored-procedures.sql`)
-- `InsertUserRole` - Assign roles to users
-- `DeleteUserRole` - Remove specific user-role mapping
-- `DeleteUserRoleByUser` - Remove all roles for a user
-
-#### Batch Procedures (`011-create-batch-stored-procedures.sql`)
-- `GetBatch` - Retrieve batch information
+#### Batch Procedures (`008-create-batch-stored-procedures.sql`)
 - `InsertBatch` - Create new batches
 - `UpdateBatch` - Update batch information
+- `GetBatch` - Retrieve batch by ID with status information
+- `GetBatches` - List all batches with status
 - `DeleteBatch` - Delete batches
-
-#### BatchDetails Procedures (`012-create-batchdetails-stored-procedures.sql`)
-- `GetBatchDetails` - Retrieve batch details
-- `InsertBatchDetails` - Create new batch details
-- `UpdateBatchDetails` - Update batch details
-- `DeleteBatchDetails` - Delete batch details
-
-#### SubBatchDetails Procedures (`013-create-subbatchdetails-stored-procedures.sql`)
-- `GetSubBatchDetails` - Retrieve sub-batch details
-- `InsertSubBatchDetails` - Create new sub-batch details
-- `UpdateSubBatchDetails` - Update sub-batch details
-- `DeleteSubBatchDetails` - Delete sub-batch details
-
-#### BatchStatus Procedures (`014-create-batchstatus-stored-procedures.sql`)
-- `GetBatchStatus` - Retrieve batch status information
 - `InsertBatchStatus` - Create new batch statuses
-- `UpdateBatchStatus` - Update batch status information
-- `DeleteBatchStatus` - Delete batch statuses
+- `GetBatchStatus` - Retrieve all active batch statuses
+
+## Initial Data
+
+The system comes pre-configured with:
+
+### Default Status Values
+- **BatchStatus**: Pending, Processing, Completed, Failed, Cancelled
+- **FileOperationStatus**: Pending, Processing, Completed, Failed, Cancelled
+- **ClientPaymentStatus**: Pending, Approved, Rejected, Processed, Failed
+
+### Default Roles and Permissions
+- **Administrator**: Full system access
+- **Manager**: Management level access
+- **Operator**: Standard operational access
+- **ReadOnly**: Read-only access
+
+### Default User
+- **Username**: admin
+- **Role**: Administrator
+- **Email**: admin@system.com
+
+### System Configuration
+- System name and settings
+- File upload limits and allowed types
+- Default pagination settings
+- Session timeout configuration
 
 ## Change Management
 
@@ -246,6 +244,7 @@ For issues related to:
 
 ## Version History
 
-- **v1.0.0**: Initial database schema with all tables and stored procedures
-- **v1.1.0**: Converted from XML to SQL format for better maintainability
-- **v1.2.0**: Separated stored procedures into individual files by entity for better organization
+- **v2.0.0**: Complete rewrite for Account database with comprehensive schema
+- **v2.1.0**: Added user management and role-based access control
+- **v2.2.0**: Enhanced batch processing and file operations
+- **v2.3.0**: Added client payment tracking and configuration management

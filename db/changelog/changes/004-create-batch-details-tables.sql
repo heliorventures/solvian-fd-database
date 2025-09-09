@@ -1,69 +1,38 @@
 --liquibase formatted sql
 
---changeset kabinator:004-create-batch-details-tables
+--changeset account:004-create-batch-details-tables
 --comment Create BatchDetails and SubBatchDetails tables
 
 -- Create BatchDetails table
 CREATE TABLE dbo.BatchDetails (
-    BatchDetailId INT IDENTITY(1,1) PRIMARY KEY,
+    BatchDetailsId INT IDENTITY(1,1) PRIMARY KEY,
     BatchId INT NOT NULL,
-    Year INT NOT NULL,
-    Month INT NOT NULL,
-    Name NVARCHAR(200) NOT NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+    DetailsName NVARCHAR(100) NOT NULL,
+    DetailsDescription NVARCHAR(500) NULL,
+    Amount DECIMAL(18,2) NULL,
+    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    CreatedBy NVARCHAR(50) NOT NULL,
+    ModifiedDate DATETIME2 NULL,
+    ModifiedBy NVARCHAR(50) NULL,
+    CONSTRAINT FK_BatchDetails_Batch FOREIGN KEY (BatchId) REFERENCES dbo.Batch(BatchId)
 );
 
 -- Create SubBatchDetails table
 CREATE TABLE dbo.SubBatchDetails (
-    SubBatchDetailId INT IDENTITY(1,1) PRIMARY KEY,
-    BatchDetailId INT NOT NULL,
-    BatchStatusId INT NOT NULL,
-    NoOfFD INT NOT NULL,
-    Amount DECIMAL(18,2) NOT NULL,
-    VPPAmount DECIMAL(18,2) NOT NULL,
-    NCLTAmount DECIMAL(18,2) NOT NULL,
-    ErrorDetails NVARCHAR(MAX) NULL,
-    Comments NVARCHAR(MAX) NULL,
-    CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+    SubBatchDetailsId INT IDENTITY(1,1) PRIMARY KEY,
+    BatchDetailsId INT NOT NULL,
+    SubBatchName NVARCHAR(100) NOT NULL,
+    SubBatchDescription NVARCHAR(500) NULL,
+    Amount DECIMAL(18,2) NULL,
+    Status NVARCHAR(50) NULL,
+    CreatedDate DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    CreatedBy NVARCHAR(50) NOT NULL,
+    ModifiedDate DATETIME2 NULL,
+    ModifiedBy NVARCHAR(50) NULL,
+    CONSTRAINT FK_SubBatchDetails_BatchDetails FOREIGN KEY (BatchDetailsId) REFERENCES dbo.BatchDetails(BatchDetailsId)
 );
 
--- Add foreign key constraints
-ALTER TABLE dbo.BatchDetails
-ADD CONSTRAINT FK_BatchDetails_Batch 
-FOREIGN KEY (BatchId) REFERENCES dbo.Batch(BatchId);
-
-ALTER TABLE dbo.SubBatchDetails
-ADD CONSTRAINT FK_SubBatchDetails_BatchDetails 
-FOREIGN KEY (BatchDetailId) REFERENCES dbo.BatchDetails(BatchDetailId);
-
-ALTER TABLE dbo.SubBatchDetails
-ADD CONSTRAINT FK_SubBatchDetails_BatchStatus 
-FOREIGN KEY (BatchStatusId) REFERENCES dbo.BatchStatus(BatchStatusId);
-
---changeset kabinator:004-update-subbatchdetails-table
---comment Update SubBatchDetails table with new columns and nullable constraints
-
--- Add new columns
-ALTER TABLE dbo.SubBatchDetails
-ADD SubBatchName NVARCHAR(200) NOT NULL DEFAULT '';
-
-ALTER TABLE dbo.SubBatchDetails
-ADD BankType NVARCHAR(100) NULL;
-
--- Make existing columns nullable
-ALTER TABLE dbo.SubBatchDetails
-ALTER COLUMN NoOfFD INT NULL;
-
-ALTER TABLE dbo.SubBatchDetails
-ALTER COLUMN Amount DECIMAL(18,2) NULL;
-
-ALTER TABLE dbo.SubBatchDetails
-ALTER COLUMN VPPAmount DECIMAL(18,2) NULL;
-
-ALTER TABLE dbo.SubBatchDetails
-ALTER COLUMN NCLTAmount DECIMAL(18,2) NULL;
-
--- Remove the default constraint after data migration
--- Note: This should be done after ensuring all existing rows have proper SubBatchName values
--- ALTER TABLE dbo.SubBatchDetails
--- ALTER COLUMN SubBatchName NVARCHAR(200) NOT NULL;
+-- Create indexes for better performance
+CREATE INDEX IX_BatchDetails_BatchId ON dbo.BatchDetails(BatchId);
+CREATE INDEX IX_SubBatchDetails_BatchDetailsId ON dbo.SubBatchDetails(BatchDetailsId);
+CREATE INDEX IX_SubBatchDetails_Status ON dbo.SubBatchDetails(Status);
