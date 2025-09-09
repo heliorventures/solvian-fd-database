@@ -29,7 +29,7 @@ BEGIN
     
         UPDATE dbo.Client
         SET AdocPaid =  ISNULL(AdocPaid, 0) + @AdocPaid,
-            AmountPaid = AmountPaid - AdocPaid
+            AmountPaid = AmountPaid + @AdocPaid
         WHERE ClientId = @ClientId AND IsActive = 1
         
         SELECT SCOPE_IDENTITY() AS ClientAdocPaidId;
