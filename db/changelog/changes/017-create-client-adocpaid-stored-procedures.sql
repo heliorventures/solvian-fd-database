@@ -10,6 +10,14 @@ CREATE OR ALTER PROCEDURE dbo.InsertClientAdocPaid
     @CreatedBy NVARCHAR(50)
 AS
 BEGIN
+  ALTER   PROCEDURE [dbo].[InsertClientAdocPaid] 
+    @ClientId INT,
+    @AdocPaid DECIMAL(18,2),
+    @Type NVARCHAR(10),
+    @Comment NVARCHAR(1000) = NULL,
+    @CreatedBy NVARCHAR(50)
+AS
+BEGIN
     SET NOCOUNT ON;
     
     BEGIN TRY
@@ -26,12 +34,16 @@ BEGIN
         VALUES (
             @ClientId, @AdocPaid, @Comment, @CreatedBy
         );
-    
+        
         UPDATE dbo.Client
         SET AdocPaid =  ISNULL(AdocPaid, 0) + @AdocPaid,
-            AmountPaid = AmountPaid + @AdocPaid
+            AmountPaid = AmountPaid + @AdocPaid,
+            VPPPaid = CASE WHEN @Type = 'VPP' THEN VPPPaid + @AdocPaid ELSE VPPPaid END,
+            NCLTPaid = CASE WHEN @Type = 'NCLT' THEN NCLTPaid + @AdocPaid ELSE NCLTPaid END,
+            UpdatedBy =  CreatedBy,
+            UpdatedDate = GETDATE()
         WHERE ClientId = @ClientId AND IsActive = 1
-        
+
         SELECT SCOPE_IDENTITY() AS ClientAdocPaidId;
     END TRY
     BEGIN CATCH
